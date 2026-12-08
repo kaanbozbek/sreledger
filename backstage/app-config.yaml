@@ -1,5 +1,5 @@
 app:
-  title: Reliability Engineering Lab
+  title: SRE Ledger
   baseUrl: http://localhost:17007
   packages: all
   extensions:

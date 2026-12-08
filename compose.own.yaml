@@ -35,7 +35,7 @@ services:
       - ${SRELEDGER_ENV_DIR}:/lab/environment
   backstage:
     build: ./backstage
-    image: banking-reliability-portal:local
+    image: sreledger-portal:local
     restart: unless-stopped
     command: [node, --import, tsx, packages/backend/src/index.ts, --config, app-config.yaml, --config, rules.yaml, --config, app-config.own.yaml]
     ports: ['127.0.0.1:${PORTAL_PORT:-18007}:7007']
@@ -61,7 +61,7 @@ services:
       retries: 12
   ui:
     profiles: [ui]
-    build: ${SRELEDGER_UI_DIR:-../sreledger}
+    build: ${SRELEDGER_UI_DIR:-./ui}
     image: sreledger-ui:local
     restart: unless-stopped
     ports: ['127.0.0.1:${UI_PORT:-18080}:8080']

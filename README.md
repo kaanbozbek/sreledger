@@ -10,7 +10,7 @@ It ships with a complete banking demo (six services, traffic, Prometheus, Grafan
 python scripts/lab.py up
 ```
 
-Portal: <http://localhost:17007/reliability> (select **Enter** on the Guest card). UI: <http://localhost:17080> when the [sreledger UI](https://github.com/kaanbozbek/sreledger) is checked out next to this repository. [More about the demo](#about-the-banking-demo)
+Portal: <http://localhost:17007/reliability> (select **Enter** on the Guest card). UI: <http://localhost:17080> (source in [`ui/`](ui/)). [More about the demo](#about-the-banking-demo)
 
 ## Connect my own service
 

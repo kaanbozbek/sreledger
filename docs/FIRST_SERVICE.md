@@ -121,7 +121,7 @@ python scripts/lab.py own up --env environments/acme
 ERROR environment/services/shipping-api/reliability.yaml: spec.slo.availability = 1.5: must be a fraction between 0 and 1, e.g. 0.995
 ```
 
-`up` starts PostgreSQL, the portal, the read-only collector and, when the [sreledger](https://github.com/kaanbozbek/sreledger) UI is checked out next to this repository, the UI. The Compose project is named `sreledger-<metadata.name>`, so each environment has its own volumes.
+`up` starts PostgreSQL, the portal, the read-only collector and the UI from [`ui/`](../ui/). The Compose project is named `sreledger-<metadata.name>`, so each environment has its own volumes.
 
 - Portal: <http://localhost:18007/reliability> (select **Enter** on the Guest card)
 - UI: <http://localhost:18080>

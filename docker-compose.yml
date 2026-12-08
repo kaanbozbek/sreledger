@@ -16,6 +16,8 @@ x-probe: &probe
 services:
   postgres:
     image: postgres:16-alpine
+    # Without a restart policy a Docker restart leaves these down and the stack crash-loops.
+    restart: unless-stopped
     environment:
       POSTGRES_USER: lab
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-lab}
@@ -84,6 +86,7 @@ services:
     depends_on: { control: { condition: service_healthy } }
   prometheus:
     image: prom/prometheus:v3.5.0
+    restart: unless-stopped
     command: [--config.file=/etc/prometheus/prometheus.yml, --storage.tsdb.retention.time=32d]
     ports: ['127.0.0.1:19090:9090']
     volumes:
@@ -91,6 +94,7 @@ services:
       - promdata:/prometheus
   grafana:
     image: grafana/grafana:12.3.1
+    restart: unless-stopped
     environment:
       GF_AUTH_ANONYMOUS_ENABLED: 'true'
       GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
@@ -101,7 +105,8 @@ services:
       - ./infrastructure/grafana/dashboards:/lab/dashboards:ro
   backstage:
     build: ./backstage
-    image: banking-reliability-portal:local
+    image: sreledger-portal:local
+    restart: unless-stopped
     ports: ['127.0.0.1:17007:7007']
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-lab}
@@ -122,9 +127,9 @@ services:
       timeout: 5s
       retries: 10
   ui:
-    # SRE Ledger UI (separate repository, default ../sreledger). Started when that folder exists.
+    # SRE Ledger UI (./ui, or another checkout via SRELEDGER_UI_DIR).
     profiles: [ui]
-    build: ${SRELEDGER_UI_DIR:-../sreledger}
+    build: ${SRELEDGER_UI_DIR:-./ui}
     image: sreledger-ui:local
     restart: unless-stopped
     ports: ['127.0.0.1:17080:8080']

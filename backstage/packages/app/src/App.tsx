@@ -17,7 +17,7 @@ const reliability = createFrontendPlugin({
     PageBlueprint.make({
       params: {
         path: "/reliability",
-        title: "Reliability Engineering",
+        title: "SRE Ledger",
         icon: <AssessmentIcon />,
         routeRef: createRouteRef(),
         noHeader: true,

@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 os.chdir(ROOT)
-UI_DIR = Path(os.environ.get("SRELEDGER_UI_DIR", ROOT.parent / "sreledger")).resolve()
+UI_DIR = Path(os.environ.get("SRELEDGER_UI_DIR", ROOT / "ui")).resolve()
 if hasattr(os, "getuid"):
     # The collector writes services added in the portal; files stay owned by you.
     os.environ.setdefault("SRELEDGER_UID", str(os.getuid()))

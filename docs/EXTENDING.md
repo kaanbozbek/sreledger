@@ -10,7 +10,7 @@ Everything in the [check catalog](../reliability/rules/checks.json) that has an 
 2. Reference it from `platform.yaml` under `spec.profiles` and from each service's `spec.profile`.
 3. Give the check its inputs in `reliability.yaml`: an endpoint, a PromQL query, a declared value or a runbook.
 
-The portal shows the profile id and version on every assessment. Bump the version when you change weights or gates. Old assessments keep the snapshot they were scored with.
+The UI shows the profile id and version on every assessment. Bump the version when you change weights or gates. Old assessments keep the snapshot they were scored with.
 
 ## Write a new adapter (code)
 

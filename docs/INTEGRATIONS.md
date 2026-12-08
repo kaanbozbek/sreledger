@@ -1,6 +1,6 @@
 # External Prometheus, Grafana and PostgreSQL
 
-All three are optional in own mode. The portal opens without any of them and shows on the **Environment** page which checks a missing integration affects.
+All three are optional in own mode. The UI opens without any of them and shows on the **Environment** page which checks a missing integration affects.
 
 | Feature | Needs | Tested here |
 |---|---|---|

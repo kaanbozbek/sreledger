@@ -47,7 +47,7 @@ An unconfigured installation uses guest sign-in and is not production-ready. Rea
 
 ## Screenshots
 
-The UI in [`ui/`](ui/) reads everything from the portal API; it has no sample data of its own. These captures come from the banking demo, except the own-environment one.
+The UI in [`ui/`](ui/) reads everything from the Backstage backend API; it has no sample data of its own. These captures come from the banking demo, except the own-environment one.
 
 | | |
 |---|---|
@@ -89,11 +89,10 @@ Each Make target also works as `python scripts/lab.py <command>`. Use `python3` 
 
 ```mermaid
 flowchart LR
-  UI[Backstage React portal] --> Catalog[Software Catalog]
-  UI --> Scores[Reliability backend]
-  UI --> Native[Tech Insights scorecards]
-  Native --> TI[Tech Insights + JSON rules]
-  Scores --> TI
+  UI[SRE Ledger UI] --> API[Backstage backend API]
+  API --> Catalog[Software Catalog]
+  API --> Scores[Reliability backend]
+  Scores --> TI[Tech Insights + JSON rules]
   TI --> Retriever[Banking fact retriever]
   Retriever --> Catalog
   Retriever --> Collector[Private evidence collector]
@@ -110,22 +109,22 @@ flowchart LR
   Chaos --> PG
 ```
 
-The catalog describes a banking domain, a system, six teams, business APIs, dependency edges and a synthetic clearing resource. Each service runs an independent process from a shared image and loads its own checked-in profile. Each business request calls a downstream lookup. Successful deferral returns HTTP 202. For this stateless demo the availability SLI counts an accepted response as successful. Settlement completion would require a separate SLI.
+Backstage runs only as the backend: catalog, sign-in, Tech Insights and the reliability API that the UI calls through `/api`. The catalog describes a banking domain, a system, six teams, business APIs, dependency edges and a synthetic clearing resource. Each service runs an independent process from a shared image and loads its own checked-in profile. Each business request calls a downstream lookup. Successful deferral returns HTTP 202. For this stateless demo the availability SLI counts an accepted response as successful. Settlement completion would require a separate SLI.
 
-### The Backstage portal (optional)
+### Using the UI
 
-The UI at port 17080 covers day-to-day use. Backstage itself still runs underneath as the API, catalog and sign-in, and its own pages stay reachable at <http://localhost:17007/reliability> (select **Enter** on the Guest card) for Backstage-only views such as Catalog Graph and Tech Insights.
+Everything runs from the SRE Ledger UI at <http://localhost:17080>. It signs in as guest by itself.
 
-![Backstage reliability overview with service scores and evidence coverage](screenshots/overview.png)
-
-- **SRE Ledger** (the portal's reliability page) shows service maturity, SLO compliance, coverage, history, a category heatmap and prioritized work. Select a service for its evidence and remediation.
-- **Catalog** and **Catalog Graph** show ownership, APIs and dependencies. **Tech Insights** exposes the community plugin's native boolean scorecards.
-- **Chaos Lab** runs bounded latency, downstream refusal, HTTP 500, load and restart scenarios. Emergency stop clears active faults. Configuration presets enable a missing SLO or restore the original policy. The behavior reset preserves assessment history.
+- **Reliability** shows maturity, SLO compliance, evidence coverage and measured availability per service. Select a service for every check with its evidence, source, gate, weight and score history; **Reassess** runs an evaluation now.
+- **Catalog** lists owner, tier, maturity and SLO status, and adds, edits or removes services. A lab service can be switched to plain Prometheus measurement and back.
+- **Catalog Graph** draws the `dependsOn` relations with maturity on each node. **Tech Insights** lists the checks that fail across services.
+- **Chaos Lab** runs bounded latency, downstream refusal, HTTP 500, load and restart scenarios and keeps their history. **Stop experiment** clears active faults; **Restore service defaults** resets behavior without touching assessment history.
+- **Environment** shows the mode, integrations and configuration issues with file and field.
 - **Grafana** provisions Platform Reliability Overview, Individual Service Health, SLO and Error Budget, Chaos Experiment Analysis and Dependency Performance. Select services in the dashboard variable. The short demo window is two minutes. Longer-window panels require sufficient accumulated samples.
 
 ### Storage and timing
 
-A five-second scrape and recording cadence feeds a one-minute Tech Insights collection. After Tech Insights commits a fact batch to PostgreSQL, the extension evaluates that exact batch with the community JSONFC factory and its real fact schema. Each service snapshot contains the original observation timestamp, native rule results, evidence and a PostgreSQL revision number. The dashboard polls every five seconds. Revisions preserve assessment order across host clock corrections. The live process uses a monotonic timer for assessment expiry, and a restarted process checks the stored timestamp until a new observation arrives.
+A five-second scrape and recording cadence feeds a one-minute Tech Insights collection. After Tech Insights commits a fact batch to PostgreSQL, the extension evaluates that exact batch with the community JSONFC factory and its real fact schema. Each service snapshot contains the original observation timestamp, native rule results, evidence and a PostgreSQL revision number. The UI refreshes every 30 seconds (every two seconds on the Chaos Lab page). Revisions preserve assessment order across host clock corrections. The live process uses a monotonic timer for assessment expiry, and a restarted process checks the stored timestamp until a new observation arrives.
 
 Tech Insights retains seven days of facts. The extension keeps weighted history across portal restarts and returns the most recent 120 assessments per service. Prometheus retains 32 days.
 

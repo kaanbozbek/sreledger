@@ -1,5 +1,7 @@
 # SRE Ledger UI
 
+![Reliability overview](../screenshots/ui/reliability.png)
+
 Web UI for the SRE Ledger platform. It reads everything from the portal API (`/api/reliability/*` and the Backstage catalog); it has no database and no sample data of its own.
 
 | Page | Shows |
@@ -11,6 +13,8 @@ Web UI for the SRE Ledger platform. It reads everything from the portal API (`/a
 | Insights | Checks failing across services |
 | Chaos | Demo Chaos Lab; a read-only notice in own environments |
 | Setup | Mode, integrations, configuration issues (file, field, value), profiles |
+
+More screenshots are in the [main README](../README.md#screenshots).
 
 ## Run
 

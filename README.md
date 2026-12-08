@@ -4,6 +4,8 @@ A reliability standards platform built on Backstage. Register a service in the c
 
 It ships with a complete banking demo (six services, traffic, Prometheus, Grafana and a Chaos Lab) and runs read-only against your own services without any of that.
 
+![SRE Ledger reliability overview: maturity distribution, mean score, SLOs met, evidence coverage and the services table](screenshots/ui/reliability.png)
+
 ## Run the demo
 
 ```sh
@@ -42,6 +44,19 @@ python scripts/lab.py own up --env examples/shipping-api/environment
 | [Contributing](CONTRIBUTING.md) | Tests and conventions |
 
 An unconfigured installation uses guest sign-in and is not production-ready. Read [Security](docs/SECURITY.md#shared-deployments) before sharing one.
+
+## Screenshots
+
+The UI in [`ui/`](ui/) reads everything from the portal API; it has no sample data of its own. These captures come from the banking demo, except the own-environment one.
+
+| | |
+|---|---|
+| ![Service assessment](screenshots/ui/service.png) **Service assessment**: every check with its evidence, source, gate and weight, and what is measured | ![Catalog](screenshots/ui/catalog.png) **Catalog**: owner, tier, maturity and SLO status per service; add, edit or remove services |
+| ![Add service form](screenshots/ui/service-form.png) **Add service**: writes `catalog-info.yaml` and `reliability.yaml`, with a read-only connection test | ![Catalog graph](screenshots/ui/graph.png) **Catalog graph**: dependencies from the catalog, with maturity on each node |
+| ![Tech Insights](screenshots/ui/insights.png) **Tech Insights**: the checks that fail across services | ![Chaos Lab](screenshots/ui/chaos.png) **Chaos Lab**: bounded experiments against the packaged demo services |
+| ![Environment](screenshots/ui/environment.png) **Environment**: mode, integrations and configuration issues with file and field | ![Own environment](screenshots/ui/own-environment.png) **Own environment** (`examples/shipping-api`): read-only, no Chaos Lab, real measurements only |
+
+The layout also works on phones ([390 px](screenshots/ui/mobile-reliability.png)). To refresh these images, start the demo and the shipping example, then run `python scripts/screenshots.py`.
 
 ## About the banking demo
 
@@ -101,7 +116,7 @@ The catalog describes a banking domain, a system, six teams, business APIs, depe
 
 ![Backstage reliability overview with service scores and evidence coverage](screenshots/overview.png)
 
-- **Reliability Engineering** shows service maturity, SLO compliance, coverage, history, a category heatmap and prioritized work. Select a service for its evidence and remediation.
+- **SRE Ledger** (the portal's reliability page) shows service maturity, SLO compliance, coverage, history, a category heatmap and prioritized work. Select a service for its evidence and remediation.
 - **Catalog** and **Catalog Graph** show ownership, APIs and dependencies. **Tech Insights** exposes the community plugin's native boolean scorecards.
 - **Chaos Lab** runs bounded latency, downstream refusal, HTTP 500, load and restart scenarios. Emergency stop clears active faults. Configuration presets enable a missing SLO or restore the original policy. The behavior reset preserves assessment history.
 - **Grafana** provisions Platform Reliability Overview, Individual Service Health, SLO and Error Budget, Chaos Experiment Analysis and Dependency Performance. Select services in the dashboard variable. The short demo window is two minutes. Longer-window panels require sufficient accumulated samples.

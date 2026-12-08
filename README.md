@@ -12,7 +12,7 @@ It ships with a complete banking demo (six services, traffic, Prometheus, Grafan
 python scripts/lab.py up
 ```
 
-Portal: <http://localhost:17007/reliability> (select **Enter** on the Guest card). UI: <http://localhost:17080> (source in [`ui/`](ui/)). [More about the demo](#about-the-banking-demo)
+Open <http://localhost:17080>. That is the SRE Ledger UI (source in [`ui/`](ui/)); everything is done there. [More about the demo](#about-the-banking-demo)
 
 ## Connect my own service
 
@@ -23,7 +23,7 @@ python scripts/lab.py own validate --env environments/acme
 python scripts/lab.py own up --env environments/acme
 ```
 
-Portal: <http://localhost:18007/reliability>, UI: <http://localhost:18080>. Own mode starts no banking services, no load generator and no Chaos Lab, and is read-only. Prometheus, Grafana and an external PostgreSQL are optional; without them the portal still opens and shows which checks each missing integration affects.
+Open <http://localhost:18080>. Own mode starts no banking services, no load generator and no Chaos Lab, and is read-only. Prometheus, Grafana and an external PostgreSQL are optional; without them the UI still opens and shows which checks each missing integration affects.
 
 Try it first with the bundled non-banking example:
 
@@ -71,7 +71,7 @@ python scripts/lab.py up
 python scripts/lab.py test
 ```
 
-Open the portal and select **Enter** on the Guest card. The first catalog ingestion and scheduled evaluation take about one to two minutes. The Chaos Lab coordinator runs 18 short experiments on its own (about three minutes after startup, then again whenever a result is older than 12 hours) so resilience and recovery checks always have current evidence. Set `LAB_AUTO_EXPERIMENTS=0` in `.env` to turn that off and run `python scripts/lab.py chaos` by hand instead. Scores change as measurements arrive. Missing instrumentation and failed trials are intentional. [Open Backstage](http://localhost:17007/reliability) · [Grafana](http://localhost:13001/d/bank-platform) · [Prometheus targets](http://localhost:19090/targets)
+Open the UI at <http://localhost:17080>. The first catalog ingestion and scheduled evaluation take about one to two minutes. The Chaos Lab coordinator runs 18 short experiments on its own (about three minutes after startup, then again whenever a result is older than 12 hours) so resilience and recovery checks always have current evidence. Set `LAB_AUTO_EXPERIMENTS=0` in `.env` to turn that off and run `python scripts/lab.py chaos` by hand instead. Scores change as measurements arrive. Missing instrumentation and failed trials are intentional. [Open SRE Ledger](http://localhost:17080) · [Grafana](http://localhost:13001/d/bank-platform) · [Prometheus targets](http://localhost:19090/targets)
 
 | Command | Effect |
 |---|---|
@@ -112,7 +112,9 @@ flowchart LR
 
 The catalog describes a banking domain, a system, six teams, business APIs, dependency edges and a synthetic clearing resource. Each service runs an independent process from a shared image and loads its own checked-in profile. Each business request calls a downstream lookup. Successful deferral returns HTTP 202. For this stateless demo the availability SLI counts an accepted response as successful. Settlement completion would require a separate SLI.
 
-### Using the portal
+### The Backstage portal (optional)
+
+The UI at port 17080 covers day-to-day use. Backstage itself still runs underneath as the API, catalog and sign-in, and its own pages stay reachable at <http://localhost:17007/reliability> (select **Enter** on the Guest card) for Backstage-only views such as Catalog Graph and Tech Insights.
 
 ![Backstage reliability overview with service scores and evidence coverage](screenshots/overview.png)
 

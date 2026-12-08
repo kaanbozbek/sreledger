@@ -123,7 +123,6 @@ ERROR environment/services/shipping-api/reliability.yaml: spec.slo.availability 
 
 `up` starts PostgreSQL, the portal, the read-only collector and the UI from [`ui/`](../ui/). The Compose project is named `sreledger-<metadata.name>`, so each environment has its own volumes.
 
-- Portal: <http://localhost:18007/reliability> (select **Enter** on the Guest card)
 - UI: <http://localhost:18080>
 
 The first assessment appears within about a minute. Select **Reassess** to run one now.

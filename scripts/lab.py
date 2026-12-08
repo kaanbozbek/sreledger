@@ -97,10 +97,11 @@ def own(argv):
     elif args.action == "up":
         compose(*base, "build", stdin=override)
         compose(*base, "up", "-d", "--no-build", "--wait", "--wait-timeout", "300", stdin=override)
-        port = values.get("PORTAL_PORT", "18007")
-        print(f"Portal http://localhost:{port}/reliability  (project {project}, read-only)")
         if "ui" in profiles:
-            print(f"UI     http://localhost:{values.get('UI_PORT', '18080')}")
+            print(f"Open http://localhost:{values.get('UI_PORT', '18080')}  (project {project}, read-only)")
+        else:
+            port = values.get("PORTAL_PORT", "18007")
+            print(f"Portal http://localhost:{port}/reliability  (project {project}, read-only)")
     else:
         compose(*base, *{"status": ["ps"], "logs": ["logs", "--tail=100", "-f"], "down": ["down"]}[args.action],
                 stdin=override)
@@ -118,9 +119,7 @@ def main():
         os.environ["SRELEDGER_UI_DIR"] = str(UI_DIR)
         compose(*ui, "build", "control", "collector", "backstage", *(["ui"] if ui else []))
         compose(*ui, "up", "-d", "--no-build", "--wait", "--wait-timeout", "240")
-        print("Portal http://localhost:17007/reliability")
-        if ui:
-            print("UI     http://localhost:17080")
+        print("Open http://localhost:17080" if ui else "Portal http://localhost:17007/reliability")
     elif args.command == "test":
         compose("exec", "-T", "backstage", "node_modules/.bin/eslint", "packages", "--ext", ".ts,.tsx")
         compose("exec", "-T", "backstage", "node_modules/.bin/tsc", "--noEmit")

@@ -1,0 +1,195 @@
+{
+  "uid": "bank-slo",
+  "title": "SLO and Error Budget",
+  "schemaVersion": 39,
+  "refresh": "5s",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "service",
+        "type": "custom",
+        "query": "payment-service,authentication-service,order-service,notification-service,customer-service,legacy-integration-service",
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Availability · demo 2m",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lab-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "bank:demo_availability{service=~\"$service\"}",
+          "refId": "A",
+          "legendFormat": "{{service}} {{dependency}} {{outcome}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Objective",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lab-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "bank_slo_target{service=~\"$service\"}",
+          "refId": "A",
+          "legendFormat": "{{service}} {{dependency}} {{outcome}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Error budget consumed · demo 2m",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lab-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "bank:demo_burn{service=~\"$service\"}",
+          "refId": "A",
+          "legendFormat": "{{service}} {{dependency}} {{outcome}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "SLO compliance",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lab-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "bank:demo_availability{service=~\"$service\"} >= bool on(service) bank_slo_target",
+          "refId": "A",
+          "legendFormat": "{{service}} {{dependency}} {{outcome}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "1-hour availability · complete windows",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lab-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "bank:hour_availability{service=~\"$service\"} and on(service) (count_over_time(up{service=~\"$service\"}[1h]) >= 710)",
+          "refId": "A",
+          "legendFormat": "{{service}} {{dependency}} {{outcome}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "30-day availability · complete windows",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "lab-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "bank:month_availability{service=~\"$service\"} and on(service) (count_over_time(up{service=~\"$service\"}[30d]) >= 513000)",
+          "refId": "A",
+          "legendFormat": "{{service}} {{dependency}} {{outcome}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      }
+    }
+  ]
+}

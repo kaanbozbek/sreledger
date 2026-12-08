@@ -1,0 +1,71 @@
+# "Own environment" mode: the portal, the read-only collector, the UI and (optionally) a
+# bundled PostgreSQL. No banking services, no load generator, no Chaos Lab.
+# Start it with: python scripts/lab.py own up --env <environment directory>
+# lab.py sets the project name (sreledger-<environment>) so each environment has its own volumes.
+services:
+  postgres:
+    profiles: [bundled-db]
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: sreledger
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in the environment .env}
+      POSTGRES_DB: sreledger
+    volumes: [db:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U sreledger -d sreledger]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  collector:
+    build:
+      context: .
+      dockerfile: reliability/Dockerfile
+    image: sreledger-collector:local
+    restart: unless-stopped
+    mem_limit: 160m
+    logging: { options: { max-size: 5m, max-file: '2' } }
+    # Secret references in platform.yaml (${NAME}) resolve from this file.
+    env_file:
+      - path: ${SRELEDGER_ENV_DIR:?run through scripts/lab.py own}/.env
+        required: false
+    # The collector is the only writer: it saves services added in the portal's form.
+    user: "${SRELEDGER_UID:-65534}:${SRELEDGER_GID:-65534}"
+    volumes:
+      - ${SRELEDGER_ENV_DIR}:/lab/environment
+  backstage:
+    build: ./backstage
+    image: banking-reliability-portal:local
+    restart: unless-stopped
+    command: [node, --import, tsx, packages/backend/src/index.ts, --config, app-config.yaml, --config, rules.yaml, --config, app-config.own.yaml]
+    ports: ['127.0.0.1:${PORTAL_PORT:-18007}:7007']
+    environment:
+      PORTAL_URL: http://localhost:${PORTAL_PORT:-18007}
+      ORGANIZATION_NAME: ${ORGANIZATION_NAME:-My organization}
+      POSTGRES_HOST: ${POSTGRES_HOST:-postgres}
+      POSTGRES_PORT: ${POSTGRES_PORT:-5432}
+      POSTGRES_USER: ${POSTGRES_USER:-sreledger}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      RELIABILITY_COLLECTOR_URL: http://collector:8000
+      # No RELIABILITY_CONTROL_URL: experiment routes answer 403.
+    volumes:
+      - ${SRELEDGER_ENV_DIR}:/lab/environment:ro
+      - ./reliability/rules:/lab/rules:ro
+    depends_on:
+      postgres: { condition: service_healthy, required: false }
+      collector: { condition: service_healthy }
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://localhost:7007/.backstage/health/v1/readiness').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+  ui:
+    profiles: [ui]
+    build: ${SRELEDGER_UI_DIR:-../sreledger}
+    image: sreledger-ui:local
+    restart: unless-stopped
+    ports: ['127.0.0.1:${UI_PORT:-18080}:8080']
+    depends_on:
+      backstage: { condition: service_healthy }
+volumes:
+  db:

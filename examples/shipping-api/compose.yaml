@@ -1,0 +1,31 @@
+# Stands in for "your existing infrastructure": the shipping-api service, a traffic
+# generator and a Prometheus. It is a separate Compose project on its own network;
+# SRE Ledger joins that network because the environment's .env sets SRELEDGER_NETWORK.
+#
+#   docker compose -p shipping-example -f examples/shipping-api/compose.yaml up -d --build
+name: shipping-example
+services:
+  shipping-api:
+    build: ./app
+    image: sreledger-example-shipping:local
+    environment: { SERVICE_NAME: shipping-api, ERROR_RATE: '0.02' }
+  shipping-traffic:
+    image: sreledger-example-shipping:local
+    command: [python, -u, server.py, --traffic, http://shipping-api:8080/v1/quotes]
+    depends_on: [shipping-api]
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    command: [--config.file=/etc/prometheus/prometheus.yml, --storage.tsdb.retention.time=2d, --web.enable-lifecycle]
+    volumes: [./prometheus:/etc/prometheus:ro]
+  # Second service, started later by the acceptance test to show that adding one needs no code change.
+  label-printer:
+    image: sreledger-example-shipping:local
+    profiles: [second-service]
+    environment: { SERVICE_NAME: label-printer, METRIC_PREFIX: labels, ERROR_RATE: '0' }
+  label-traffic:
+    image: sreledger-example-shipping:local
+    profiles: [second-service]
+    command: [python, -u, server.py, --traffic, http://label-printer:8080/v1/quotes]
+networks:
+  default:
+    name: ${EXAMPLE_NETWORK:-shipping-example}

@@ -1,0 +1,37 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: authentication-service
+  description: Synthetic banking sessions API
+  tags: [banking, python]
+  annotations:
+    lab.local/criticality: tier-1
+  links:
+    - url: http://localhost:17007/reliability?service=authentication-service
+      title: Reliability evidence
+spec:
+  type: service
+  lifecycle: production
+  owner: identity-platform
+  system: digital-bank
+  providesApis: [authentication-service-api]
+  dependsOn: ['component:customer-service']
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata: { name: authentication-service-api }
+spec:
+  type: openapi
+  lifecycle: production
+  owner: identity-platform
+  system: digital-bank
+  definition: |
+    openapi: 3.0.3
+    info: { title: authentication-service, version: 1.0.0 }
+    paths:
+      /v1/sessions:
+        get:
+          responses:
+            '200': { description: Completed synthetic request }
+            '202': { description: Deferred synthetic request }
+            '503': { description: Dependency unavailable }

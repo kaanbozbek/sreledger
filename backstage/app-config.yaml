@@ -1,0 +1,42 @@
+app:
+  title: Reliability Engineering Lab
+  baseUrl: http://localhost:17007
+  packages: all
+  extensions:
+    - page:catalog:
+        config: { path: /catalog }
+organization: { name: Meridian Engineering }
+backend:
+  baseUrl: http://localhost:17007
+  listen: { host: 0.0.0.0, port: 7007 }
+  discovery:
+    endpoints:
+      - target: http://127.0.0.1:7007/api/{{pluginId}}
+        plugins: [catalog, auth, permission, tech-insights, reliability, app]
+  database:
+    client: pg
+    connection: { host: postgres, port: 5432, user: lab, password: '${POSTGRES_PASSWORD}' }
+  cors:
+    origin: http://localhost:17007
+auth:
+  providers:
+    guest:
+      dangerouslyAllowOutsideDevelopment: true
+permission: { enabled: true }
+catalog:
+  rules:
+    - allow: [Component, API, Group, System, Domain, Resource, Location]
+  locations:
+    - { type: file, target: /lab/catalog/organization.yaml }
+    - { type: file, target: /lab/services/payment-service/catalog-info.yaml }
+    - { type: file, target: /lab/services/authentication-service/catalog-info.yaml }
+    - { type: file, target: /lab/services/order-service/catalog-info.yaml }
+    - { type: file, target: /lab/services/notification-service/catalog-info.yaml }
+    - { type: file, target: /lab/services/customer-service/catalog-info.yaml }
+    - { type: file, target: /lab/services/legacy-integration-service/catalog-info.yaml }
+    # Teams and services added from the portal's service form (environments/demo).
+    - { type: file, target: /lab/environment/catalog/*.yaml }
+    - { type: file, target: /lab/environment/services/*/catalog-info.yaml }
+  processingInterval: { seconds: 30 }
+  # A service removed from the form (its file moved to .trash/) leaves the catalog too.
+  orphanStrategy: delete

@@ -1,0 +1,43 @@
+groups:
+  - name: banking
+    rules:
+      - record: bank:demo_rps
+        expr: 'sum by (service) (bank_window_requests) / max by (service) (bank_window_seconds)'
+      - record: bank:demo_error_fraction
+        expr: 'sum by (service) (bank_window_requests{outcome="failed"}) / (sum by (service) (bank_window_requests) > 0)'
+      - record: bank:demo_availability
+        expr: '1 - bank:demo_error_fraction'
+      - record: bank:demo_burn
+        expr: 'bank:demo_error_fraction / on(service) (1 - bank_slo_target)'
+      - record: bank:hour_rps
+        expr: 'sum by (service) (rate(bank_requests_total[1h]))'
+      - record: bank:hour_error_fraction
+        expr: '((sum by (service) (rate(bank_requests_total{code=~"5.."}[1h]))) or (0 * sum by (service) (rate(bank_requests_total[1h])))) / (sum by (service) (rate(bank_requests_total[1h])) > 0)'
+      - record: bank:hour_availability
+        expr: '1 - bank:hour_error_fraction'
+      - record: bank:hour_burn
+        expr: 'bank:hour_error_fraction / on(service) (1 - bank_slo_target)'
+      - record: bank:month_rps
+        expr: 'sum by (service) (rate(bank_requests_total[30d]))'
+      - record: bank:month_error_fraction
+        expr: '((sum by (service) (rate(bank_requests_total{code=~"5.."}[30d]))) or (0 * sum by (service) (rate(bank_requests_total[30d])))) / (sum by (service) (rate(bank_requests_total[30d])) > 0)'
+      - record: bank:month_availability
+        expr: '1 - bank:month_error_fraction'
+      - record: bank:month_burn
+        expr: 'bank:month_error_fraction / on(service) (1 - bank_slo_target)'
+      - alert: BankingErrorFraction
+        expr: 'bank:demo_error_fraction{service="payment-service"} > 0.03'
+        for: 10s
+        labels: { service: payment-service, severity: warning }
+        annotations: { summary: Elevated synthetic request errors }
+      - alert: BankingErrorFraction
+        expr: 'bank:demo_error_fraction{service="authentication-service"} > 0.03'
+        for: 10s
+        labels: { service: authentication-service, severity: warning }
+        annotations: { summary: Elevated synthetic request errors }
+      - alert: BankingErrorFraction
+        expr: 'bank:demo_error_fraction{service="order-service"} > 0.03'
+        for: 10s
+        labels: { service: order-service, severity: warning }
+        annotations: { summary: Elevated synthetic request errors }
+

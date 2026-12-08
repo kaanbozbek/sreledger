@@ -1,0 +1,20 @@
+# Your SRE Ledger environment. Reference: docs/CONFIGURATION.md
+apiVersion: sreledger.dev/v1alpha1
+kind: Platform
+metadata:
+  name: my-environment
+spec:
+  mode: own                      # read-only: no fault injection, load or restarts
+  services:
+    - services/*/reliability.yaml
+  network:
+    # Destinations the collector may call, as host:port or CIDR. Nothing else is reachable.
+    # Example: [10.20.0.0/16, "payments.internal:8443"]
+    allow: []
+  integrations: {}
+    # prometheus:
+    #   url: https://prometheus.internal
+    #   bearerToken: ${PROMETHEUS_BEARER_TOKEN}
+    # grafana:
+    #   url: https://grafana.internal
+    #   serviceLink: "{url}/d/service-overview?var-service={service}"

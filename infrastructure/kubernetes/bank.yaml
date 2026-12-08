@@ -1,0 +1,223 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: payment-service }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: payment-service } }
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  template:
+    metadata: { labels: { app: payment-service } }
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: service
+          image: banking-reliability-service:local
+          imagePullPolicy: Never
+          env: [{ name: SERVICE, value: payment-service }]
+          ports: [{ containerPort: 8000 }]
+          resources:
+            requests: { cpu: 25m, memory: 52Mi }
+            limits: { cpu: 500m, memory: 192Mi }
+          livenessProbe: { httpGet: { path: /health, port: 8000 }, periodSeconds: 5, initialDelaySeconds: 4 }
+          readinessProbe: { httpGet: { path: /ready, port: 8000 }, periodSeconds: 2 }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: payment-service }
+spec:
+  selector: { app: payment-service }
+  ports: [{ name: http, port: 8000, targetPort: 8000 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: authentication-service }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: authentication-service } }
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  template:
+    metadata: { labels: { app: authentication-service } }
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: service
+          image: banking-reliability-service:local
+          imagePullPolicy: Never
+          env: [{ name: SERVICE, value: authentication-service }]
+          ports: [{ containerPort: 8000 }]
+          resources:
+            requests: { cpu: 25m, memory: 52Mi }
+            limits: { cpu: 500m, memory: 192Mi }
+          livenessProbe: { httpGet: { path: /health, port: 8000 }, periodSeconds: 5, initialDelaySeconds: 4 }
+          readinessProbe: { httpGet: { path: /ready, port: 8000 }, periodSeconds: 2 }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: authentication-service }
+spec:
+  selector: { app: authentication-service }
+  ports: [{ name: http, port: 8000, targetPort: 8000 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: order-service }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: order-service } }
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  template:
+    metadata: { labels: { app: order-service } }
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: service
+          image: banking-reliability-service:local
+          imagePullPolicy: Never
+          env: [{ name: SERVICE, value: order-service }]
+          ports: [{ containerPort: 8000 }]
+          resources:
+            requests: { cpu: 25m, memory: 52Mi }
+            limits: { cpu: 500m, memory: 192Mi }
+          livenessProbe: { httpGet: { path: /health, port: 8000 }, periodSeconds: 5, initialDelaySeconds: 4 }
+          readinessProbe: { httpGet: { path: /ready, port: 8000 }, periodSeconds: 2 }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: order-service }
+spec:
+  selector: { app: order-service }
+  ports: [{ name: http, port: 8000, targetPort: 8000 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: notification-service }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: notification-service } }
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  template:
+    metadata: { labels: { app: notification-service } }
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: service
+          image: banking-reliability-service:local
+          imagePullPolicy: Never
+          env: [{ name: SERVICE, value: notification-service }]
+          ports: [{ containerPort: 8000 }]
+          resources:
+            requests: { cpu: 25m, memory: 52Mi }
+            limits: { cpu: 500m, memory: 192Mi }
+          livenessProbe: { httpGet: { path: /health, port: 8000 }, periodSeconds: 5, initialDelaySeconds: 4 }
+
+---
+apiVersion: v1
+kind: Service
+metadata: { name: notification-service }
+spec:
+  selector: { app: notification-service }
+  ports: [{ name: http, port: 8000, targetPort: 8000 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: customer-service }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: customer-service } }
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  template:
+    metadata: { labels: { app: customer-service } }
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: service
+          image: banking-reliability-service:local
+          imagePullPolicy: Never
+          env: [{ name: SERVICE, value: customer-service }]
+          ports: [{ containerPort: 8000 }]
+          resources:
+            requests: { cpu: 25m, memory: 52Mi }
+            limits: { cpu: 500m, memory: 192Mi }
+          livenessProbe: { httpGet: { path: /health, port: 8000 }, periodSeconds: 5, initialDelaySeconds: 4 }
+          readinessProbe: { httpGet: { path: /ready, port: 8000 }, periodSeconds: 2 }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: customer-service }
+spec:
+  selector: { app: customer-service }
+  ports: [{ name: http, port: 8000, targetPort: 8000 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: legacy-integration-service }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: legacy-integration-service } }
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  template:
+    metadata: { labels: { app: legacy-integration-service } }
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: service
+          image: banking-reliability-service:local
+          imagePullPolicy: Never
+          env: [{ name: SERVICE, value: legacy-integration-service }]
+          ports: [{ containerPort: 8000 }]
+          resources:
+            requests: { cpu: 25m, memory: 52Mi }
+            limits: { cpu: 500m, memory: 192Mi }
+          livenessProbe: { httpGet: { path: /health, port: 8000 }, periodSeconds: 5, initialDelaySeconds: 4 }
+
+---
+apiVersion: v1
+kind: Service
+metadata: { name: legacy-integration-service }
+spec:
+  selector: { app: legacy-integration-service }
+  ports: [{ name: http, port: 8000, targetPort: 8000 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: clearing-rail }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: clearing-rail } }
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  template:
+    metadata: { labels: { app: clearing-rail } }
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: service
+          image: banking-reliability-service:local
+          imagePullPolicy: Never
+          env: [{ name: SERVICE, value: clearing-rail }]
+          ports: [{ containerPort: 8000 }]
+          resources:
+            requests: { cpu: 25m, memory: 52Mi }
+            limits: { cpu: 500m, memory: 192Mi }
+          livenessProbe: { httpGet: { path: /health, port: 8000 }, periodSeconds: 5, initialDelaySeconds: 4 }
+
+---
+apiVersion: v1
+kind: Service
+metadata: { name: clearing-rail }
+spec:
+  selector: { app: clearing-rail }
+  ports: [{ name: http, port: 8000, targetPort: 8000 }]

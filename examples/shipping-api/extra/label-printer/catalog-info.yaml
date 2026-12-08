@@ -1,0 +1,11 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: label-printer
+  description: Renders shipping labels
+spec:
+  type: service
+  lifecycle: production
+  owner: shipping-team
+  system: logistics
+  dependsOn: ['component:shipping-api']

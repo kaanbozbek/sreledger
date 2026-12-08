@@ -1,0 +1,37 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: order-service
+  description: Synthetic banking orders API
+  tags: [banking, python]
+  annotations:
+    lab.local/criticality: tier-2
+  links:
+    - url: http://localhost:17007/reliability?service=order-service
+      title: Reliability evidence
+spec:
+  type: service
+  lifecycle: production
+  owner: transaction-platform
+  system: digital-bank
+  providesApis: [order-service-api]
+  dependsOn: ['component:payment-service']
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata: { name: order-service-api }
+spec:
+  type: openapi
+  lifecycle: production
+  owner: transaction-platform
+  system: digital-bank
+  definition: |
+    openapi: 3.0.3
+    info: { title: order-service, version: 1.0.0 }
+    paths:
+      /v1/orders:
+        get:
+          responses:
+            '200': { description: Completed synthetic request }
+            '202': { description: Deferred synthetic request }
+            '503': { description: Dependency unavailable }

@@ -1,0 +1,18 @@
+{
+  "name": "notification-service",
+  "route": "notifications",
+  "dependency": "customer-service",
+  "timeout_ms": 850,
+  "retries": 0,
+  "breaker": false,
+  "defer": false,
+  "ready": false,
+  "structured": true,
+  "metrics": true,
+  "base_latency_ms": 175,
+  "failure_every": 0,
+  "slo": 0.97,
+  "rto_seconds": 30,
+  "rpo": null,
+  "operator": "communication-platform"
+}

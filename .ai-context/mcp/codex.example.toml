@@ -1,0 +1,3 @@
+[mcp_servers.contextpilot]
+command = "ctxp"
+args = ["mcp"]

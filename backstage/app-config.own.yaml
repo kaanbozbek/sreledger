@@ -1,0 +1,26 @@
+# Overrides for "own environment" mode. Values come from the environment's .env file via Compose.
+# Loaded after app-config.yaml and rules.yaml, so these keys win.
+app:
+  title: SRE Ledger
+  baseUrl: ${PORTAL_URL}
+organization:
+  name: ${ORGANIZATION_NAME}
+backend:
+  baseUrl: ${PORTAL_URL}
+  database:
+    client: pg
+    connection:
+      host: ${POSTGRES_HOST}
+      port: ${POSTGRES_PORT}
+      user: ${POSTGRES_USER}
+      password: ${POSTGRES_PASSWORD}
+  cors:
+    origin: ${PORTAL_URL}
+catalog:
+  processingInterval: { seconds: 30 }
+  orphanStrategy: delete
+  locations:
+    # Groups, Systems and Domains of your organisation.
+    - { type: file, target: /lab/environment/catalog/*.yaml }
+    # One folder per service: services/<name>/catalog-info.yaml
+    - { type: file, target: /lab/environment/services/*/catalog-info.yaml }

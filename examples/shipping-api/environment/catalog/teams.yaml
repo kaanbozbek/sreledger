@@ -1,0 +1,14 @@
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata: { name: shipping-team, title: Shipping Team }
+spec: { type: team, children: [] }
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata: { name: logistics }
+spec: { owner: shipping-team }
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata: { name: carrier-gateway, description: External carrier quote API }
+spec: { type: external-api, owner: shipping-team, system: logistics }

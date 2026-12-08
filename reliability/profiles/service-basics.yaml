@@ -1,0 +1,36 @@
+# Starting profile for services that publish HTTP endpoints and Prometheus
+# traffic metrics but run no fault-injection experiments. Resilience
+# experiments, deployment manifests and log sampling are deliberately absent:
+# the portal reports them as "not measured" instead of passing or excusing them.
+apiVersion: sreledger.dev/v1alpha1
+kind: ScoringProfile
+metadata:
+  name: service-basics
+  version: 1.0.0
+  description: Runtime endpoints, Prometheus traffic, declared SLO and recovery data, catalog ownership
+spec:
+  maxAgeSeconds: 150
+  bands: { gold: 90, silver: 75, bronze: 50 }
+  gates: [owner, slo, objective, timeout]
+  checks:
+    - { id: metrics, weight: 3 }
+    - { id: scrape, weight: 3 }
+    - { id: rate, weight: 3 }
+    - { id: errors, weight: 3 }
+    - { id: histogram, weight: 4 }
+    - { id: alert, weight: 5 }
+    - { id: slo, weight: 5 }
+    - { id: sli, weight: 4 }
+    - { id: objective, weight: 8 }
+    - { id: budget, weight: 4 }
+    - { id: health, weight: 4 }
+    - { id: timeout, weight: 4 }
+    - { id: ready, weight: 4 }
+    - { id: apiSpec, weight: 3 }
+    - { id: owner, weight: 4 }
+    - { id: runbook, weight: 3 }
+    - { id: dependencies, weight: 2 }
+    - { id: criticality, weight: 1 }
+    - { id: rto, weight: 1 }
+    - { id: rpo, weight: 1 }
+    - { id: procedure, weight: 1 }

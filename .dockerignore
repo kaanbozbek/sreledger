@@ -1,0 +1,6 @@
+backstage
+.git
+.env
+**/__pycache__
+screenshots
+.venv

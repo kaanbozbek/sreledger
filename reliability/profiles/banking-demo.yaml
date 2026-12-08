@@ -1,0 +1,43 @@
+# Reference profile for the synthetic banking demo: the original 29 checks,
+# weights, Gold gates and maturity bands. Scores recorded before profiles
+# existed are interpreted with exactly this definition.
+apiVersion: sreledger.dev/v1alpha1
+kind: ScoringProfile
+metadata:
+  name: banking-demo
+  version: 1.0.0
+  description: Synthetic banking lab with runtime, Prometheus, documentation, deployment and chaos evidence
+spec:
+  maxAgeSeconds: 150
+  bands: { gold: 90, silver: 75, bronze: 50 }
+  gates: [owner, slo, objective, timeout, breaker, failureTest, latencyTest]
+  checks:
+    - { id: metrics, weight: 3 }
+    - { id: scrape, weight: 3 }
+    - { id: rate, weight: 3 }
+    - { id: errors, weight: 3 }
+    - { id: histogram, weight: 4 }
+    - { id: logs, weight: 4 }
+    - { id: alert, weight: 5 }
+    - { id: slo, weight: 5 }
+    - { id: sli, weight: 4 }
+    - { id: objective, weight: 8 }
+    - { id: budget, weight: 4 }
+    - { id: health, weight: 4 }
+    - { id: timeout, weight: 4 }
+    - { id: retry, weight: 3 }
+    - { id: breaker, weight: 4 }
+    - { id: latencyTest, weight: 4 }
+    - { id: failureTest, weight: 5 }
+    - { id: ready, weight: 4 }
+    - { id: resources, weight: 4 }
+    - { id: healthcheck, weight: 3 }
+    - { id: shutdown, weight: 4 }
+    - { id: owner, weight: 4 }
+    - { id: runbook, weight: 3 }
+    - { id: dependencies, weight: 2 }
+    - { id: criticality, weight: 1 }
+    - { id: rto, weight: 1 }
+    - { id: rpo, weight: 1 }
+    - { id: procedure, weight: 1 }
+    - { id: recovery, weight: 2 }

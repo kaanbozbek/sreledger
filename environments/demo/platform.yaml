@@ -1,0 +1,21 @@
+# Packaged banking demo. Started by `python scripts/lab.py up`; nothing here needs editing.
+apiVersion: sreledger.dev/v1alpha1
+kind: Platform
+metadata:
+  name: banking-demo
+spec:
+  mode: demo
+  # services.yaml holds the packaged six; services/<name>/ holds services added in the portal.
+  services: [services.yaml, services/*/reliability.yaml]
+  network:
+    # The demo adapter talks to the lab's control container only.
+    allow: ["control:8000"]
+  integrations:
+    prometheus:
+      url: http://prometheus:9090
+    grafana:
+      url: http://localhost:13001
+      serviceLink: "{url}/d/bank-service?var-service={service}"
+    chaos:
+      # Fault injection exists only in demo mode and only against the packaged lab services.
+      controlUrl: http://control:8000

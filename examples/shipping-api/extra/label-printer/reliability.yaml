@@ -1,0 +1,17 @@
+apiVersion: sreledger.dev/v1alpha1
+kind: ServiceReliability
+metadata:
+  name: label-printer
+spec:
+  profile: service-basics
+  criticality: tier-3
+  endpoints:
+    health: http://label-printer:8080/healthz
+    metrics: http://label-printer:8080/metrics
+  runbook: RUNBOOK.md
+  slo: { availability: 0.99, window: 5m }
+  prometheus:
+    selector: job="label-printer"
+    requests: sum(rate(labels_http_requests_total{$selector,route="/v1/quotes"}[$window]))
+    errors: sum(rate(labels_http_requests_total{$selector,route="/v1/quotes",code=~"5.."}[$window]))
+    latencyP95: histogram_quantile(0.95, sum by (le) (rate(labels_request_duration_seconds_bucket{$selector}[$window])))

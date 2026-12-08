@@ -1,0 +1,132 @@
+# SRE Ledger
+
+A reliability standards platform built on Backstage. Register a service in the catalog, say where its health endpoint and Prometheus metrics are, pick a scoring profile, and get an assessment that shows which checks pass, which fail and which have no evidence, with the source and time of each observation. Score, evidence coverage and measured availability are reported separately, and every assessment keeps the profile version it was scored with.
+
+It ships with a complete banking demo (six services, traffic, Prometheus, Grafana and a Chaos Lab) and runs read-only against your own services without any of that.
+
+## Run the demo
+
+```sh
+python scripts/lab.py up
+```
+
+Portal: <http://localhost:17007/reliability> (select **Enter** on the Guest card). UI: <http://localhost:17080> when the [sreledger UI](https://github.com/kaanbozbek/sreledger) is checked out next to this repository. [More about the demo](#about-the-banking-demo)
+
+## Connect my own service
+
+```sh
+python scripts/lab.py own init --env environments/acme
+# edit environments/acme/platform.yaml, then add services/<name>/catalog-info.yaml and reliability.yaml
+python scripts/lab.py own validate --env environments/acme
+python scripts/lab.py own up --env environments/acme
+```
+
+Portal: <http://localhost:18007/reliability>, UI: <http://localhost:18080>. Own mode starts no banking services, no load generator and no Chaos Lab, and is read-only. Prometheus, Grafana and an external PostgreSQL are optional; without them the portal still opens and shows which checks each missing integration affects.
+
+Try it first with the bundled non-banking example:
+
+```sh
+docker compose -f examples/shipping-api/compose.yaml up -d --build
+python scripts/lab.py own up --env examples/shipping-api/environment
+```
+
+| Guide | Contents |
+|---|---|
+| [First service](docs/FIRST_SERVICE.md) | End to end, from an empty directory to an assessment |
+| [Configuration](docs/CONFIGURATION.md) | Every field with required, optional and default values; check-to-integration table |
+| [Integrations](docs/INTEGRATIONS.md) | External Prometheus, Grafana and PostgreSQL, and what was tested |
+| [Extending](docs/EXTENDING.md) | Configuring a supported check versus writing an adapter |
+| [Security](docs/SECURITY.md) | Read-only model, network policy, secrets, steps for shared deployments |
+| [Migration](docs/MIGRATION.md) | Demo assumptions that were generalized, and upgrade notes |
+| [Troubleshooting](docs/TROUBLESHOOTING.md) | Common symptoms and fixes |
+| [Contributing](CONTRIBUTING.md) | Tests and conventions |
+
+An unconfigured installation uses guest sign-in and is not production-ready. Read [Security](docs/SECURITY.md#shared-deployments) before sharing one.
+
+## About the banking demo
+
+An independent, local implementation of a reliability standards program for six synthetic banking services. Backstage owns the catalog and service relationships. Its community Tech Insights backend runs 29 JSON rules against catalog, telemetry, documentation, deployment and experiment evidence. A Backstage extension turns those results into weighted maturity scores, gate decisions and PostgreSQL history.
+
+### Run locally
+
+Install Docker with Compose v2 and Python 3.9 or later. Linux containers are required. On Docker Desktop, allow at least 6 GB of memory for Backstage development and additional headroom for the other services. Reserve at least 20 GB for the first build. Node, the compiler and Python service dependencies install inside the images. The first build downloads public packages and images. The running demo uses local services.
+
+```sh
+python scripts/lab.py up
+python scripts/lab.py chaos
+python scripts/lab.py test
+```
+
+Open the portal and select **Enter** on the Guest card. The first catalog ingestion and scheduled evaluation take about one to two minutes. The `chaos` command runs 18 short experiments to establish baseline resilience and recovery evidence. Scores change as measurements arrive. Missing instrumentation and failed trials are intentional. [Open Backstage](http://localhost:17007/reliability) · [Grafana](http://localhost:13001/d/bank-platform) · [Prometheus targets](http://localhost:19090/targets)
+
+| Command | Effect |
+|---|---|
+| `make up` | Build both lab images, start Compose, wait for startup |
+| `make status`, `make logs` | Show container status or follow recent logs |
+| `make chaos` | Gather real baseline experiments for all six services |
+| `make test` | Run portal lint, type checks, unit tests and API smoke tests |
+| `make demo` | Gather baseline trials and test the payment degradation/recovery loop |
+| `make down` | Stop the project and preserve its named data volumes |
+| `make reset` | Prompt before deleting the project's containers and named volumes |
+
+Each Make target also works as `python scripts/lab.py <command>`. Use `python3` on systems that install Python under that name. Copy `.env.example` to `.env` to override local settings before first boot. The data volume initializes PostgreSQL credentials on first creation.
+
+### Architecture
+
+```mermaid
+flowchart LR
+  UI[Backstage React portal] --> Catalog[Software Catalog]
+  UI --> Scores[Reliability backend]
+  UI --> Native[Tech Insights scorecards]
+  Native --> TI[Tech Insights + JSON rules]
+  Scores --> TI
+  TI --> Retriever[Banking fact retriever]
+  Retriever --> Catalog
+  Retriever --> Collector[Private evidence collector]
+  Collector --> Prom[Prometheus]
+  Collector --> Services[Six FastAPI services]
+  Collector --> Files[Service profiles / runbooks / Compose]
+  Traffic[Paced load generator] --> Services
+  Prom --> Services
+  Grafana[Five Grafana dashboards] --> Prom
+  Scores --> Chaos[Bounded experiment coordinator]
+  Chaos --> Services
+  TI --> PG[(PostgreSQL)]
+  Scores --> PG
+  Chaos --> PG
+```
+
+The catalog describes a banking domain, a system, six teams, business APIs, dependency edges and a synthetic clearing resource. Each service runs an independent process from a shared image and loads its own checked-in profile. Each business request calls a downstream lookup. Successful deferral returns HTTP 202. For this stateless demo the availability SLI counts an accepted response as successful. Settlement completion would require a separate SLI.
+
+### Using the portal
+
+![Backstage reliability overview with service scores and evidence coverage](screenshots/overview.png)
+
+- **Reliability Engineering** shows service maturity, SLO compliance, coverage, history, a category heatmap and prioritized work. Select a service for its evidence and remediation.
+- **Catalog** and **Catalog Graph** show ownership, APIs and dependencies. **Tech Insights** exposes the community plugin's native boolean scorecards.
+- **Chaos Lab** runs bounded latency, downstream refusal, HTTP 500, load and restart scenarios. Emergency stop clears active faults. Configuration presets enable a missing SLO or restore the original policy. The behavior reset preserves assessment history.
+- **Grafana** provisions Platform Reliability Overview, Individual Service Health, SLO and Error Budget, Chaos Experiment Analysis and Dependency Performance. Select services in the dashboard variable. The short demo window is two minutes. Longer-window panels require sufficient accumulated samples.
+
+### Storage and timing
+
+A five-second scrape and recording cadence feeds a one-minute Tech Insights collection. After Tech Insights commits a fact batch to PostgreSQL, the extension evaluates that exact batch with the community JSONFC factory and its real fact schema. Each service snapshot contains the original observation timestamp, native rule results, evidence and a PostgreSQL revision number. The dashboard polls every five seconds. Revisions preserve assessment order across host clock corrections. The live process uses a monotonic timer for assessment expiry, and a restarted process checks the stored timestamp until a new observation arrives.
+
+Tech Insights retains seven days of facts. The extension keeps weighted history across portal restarts and returns the most recent 120 assessments per service. Prometheus retains 32 days.
+
+### Reproduce the validation
+
+```sh
+python scripts/lab.py test
+python tests/controls.py
+python tests/feedback.py
+python tests/persistence.py
+python tests/acceptance_own.py   # own mode with shipping-api, isolated projects and volumes
+```
+
+Run the integration scripts sequentially. The feedback test needs healthy traffic and a populated baseline. It injects HTTP 500s, waits for the SLO check to fail and verifies that the restored score and degraded point coexist in history. The persistence script restarts only this project's portal. Optional browser QA uses Playwright and a local Chromium browser. Set `LAB_BROWSER_CHANNEL=msedge` or `chrome` for an installed browser, then run `python tests/browser.py`. [Validation record](IMPLEMENTATION_STATUS.md)
+
+## Engineering notes
+
+[Scoring and gates](docs/SCORING.md) · [Extending the retriever](docs/ENGINEERING.md) · [Chaos scenarios](docs/EXPERIMENTS.md) · [Troubleshooting and operating boundaries](docs/OPERATIONS.md) · [Optional Kind deployment](infrastructure/kubernetes/README.md) · [Three-minute demo](DEMO.md)
+
+Original project code uses the MIT license. Dependencies retain their respective licenses. Backstage and the community plugins are separate upstream projects. Spotify Soundcheck inspired the assessment workflow. This independent lab uses open-source components and has no Spotify affiliation. [Project license](LICENSE) · [Backstage installation](https://backstage.io/docs/getting-started/) · [Tech Insights workspace](https://github.com/backstage/community-plugins/tree/main/workspaces/tech-insights)

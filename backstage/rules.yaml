@@ -1,0 +1,277 @@
+techInsights:
+  factRetrievers:
+    bankingReliability:
+      cadence: '* * * * *'
+      lifecycle: { timeToLive: { days: 7 } }
+  factChecker:
+    checks:
+      metrics:
+        type: json-rules-engine
+        name: Prometheus endpoint
+        description: GET /metrics returns a Prometheus exposition containing the business latency metric.
+        factIds: [bankingReliability]
+        rule:
+          conditions:
+            all:
+              - { fact: metrics, operator: equal, value: 1 }
+      scrape:
+        type: json-rules-engine
+        name: Healthy scrape target
+        description: Prometheus has a recent successful scrape for this service.
+        factIds: [bankingReliability]
+        rule:
+          conditions:
+            all:
+              - { fact: scrape, operator: equal, value: 1 }
+      rate:
+        type: json-rules-engine
+        name: Request rate
+        description: The two-minute business request rate is finite and the target is healthy.
+        factIds: [bankingReliability]
+        rule:
+          conditions:
+            all:
+              - { fact: rate, operator: equal, value: 1 }
+      errors:
+        type: json-rules-engine
+        name: Error fraction
+        description: The error fraction is measurable from business outcomes in the observation window.
+        factIds: [bankingReliability]
+        rule:
+          conditions:
+            all:
+              - { fact: errors, operator: equal, value: 1 }
+      histogram:
+        type: json-rules-engine
+        name: Latency histogram
+        description: The request duration buckets yield a finite p95.
+        factIds: [bankingReliability]
+        rule:
+          conditions:
+            all:
+              - { fact: histogram, operator: equal, value: 1 }
+      logs:
+        type: json-rules-engine
+        name: Structured request logs
+        description: A recent emitted JSON event identifies the service, response code and elapsed time.
+        factIds: [bankingReliability]
+        rule:
+          conditions:
+            all:
+              - { fact: logs, operator: equal, value: 1 }
+      alert:
+        type: json-rules-engine
+        name: Loaded alert rule
+        description: The Prometheus rules API lists an alert for this service.
+        factIds: [bankingReliability]
+        rule:
+          conditions:
+            all:
+              - { fact: alert, operator: equal, value: 1 }
+      slo:
+        type: json-rules-engine
+        name: Defined availability objective
+        description: The effective service configuration declares an availability target between zero and one.
+        factIds: [bankingReliability]
+        rule:
+          conditions:
+            all:
+              - { fact: slo, operator: equal, value: 1 }
+      sli:
+        type: json-rules-engine
+        name: Measurable availability
+        description: Successful API acceptance can be measured over nonzero traffic.
+        factIds: [bankingReliability]
+        rule:
+          conditions:
+            all:
+              - { fact: sli, operator: equal, value: 1 }
+      objective:
+        type: json-rules-engine
+        name: Availability meets objective
+        description: The measured availability SLI meets the effective target.
+        factIds: [bankingReliability]
+        rule:
+          conditions:
+            all:
+              - { fact: objective, operator: equal, value: 1 }
+      budget:
+        type: json-rules-engine
+        name: Calculated error budget
+        description: The measured error fraction and target produce a finite consumed budget.
+        factIds: [bankingReliability]
+        rule:
+          conditions:
+            all:
+              - { fact: budget, operator: equal, value: 1 }
+      health:
+        type: json-rules-engine
+        name: Liveness endpoint
+        description: The service responds successfully to its liveness request.
+        factIds: [bankingReliability]
+        rule:
+          conditions:
+            all:
+              - { fact: health, operator: equal, value: 1 }
+      timeout:
+        type: json-rules-engine
+        name: Bounded dependency timeout
+        description: The profile supplies an explicit deadline to the outbound client.
+        factIds: [bankingReliability]
+        rule:
+          conditions:
+            all:
+              - { fact: timeout, operator: equal, value: 1 }
+      retry:
+        type: json-rules-engine
+        name: Observed retry
+        description: The most recent qualifying outage trial observed an actual retry.
+        factIds: [bankingReliability]
+        rule:
+          conditions:
+            all:
+              - { fact: retry, operator: equal, value: 1 }
+      breaker:
+        type: json-rules-engine
+        name: Observed open circuit
+        description: The most recent qualifying outage trial observed an open circuit skip a request.
+        factIds: [bankingReliability]
+        rule:
+          conditions:
+            all:
+              - { fact: breaker, operator: equal, value: 1 }
+      latencyTest:
+        type: json-rules-engine
+        name: Latency experiment
+        description: The last qualifying latency trial met its availability hypothesis.
+        factIds: [bankingReliability]
+        rule:
+          conditions:
+            all:
+              - { fact: latencyTest, operator: equal, value: 1 }
+      failureTest:
+        type: json-rules-engine
+        name: Dependency outage experiment
+        description: The last qualifying dependency outage trial met its availability hypothesis.
+        factIds: [bankingReliability]
+        rule:
+          conditions:
+            all:
+              - { fact: failureTest, operator: equal, value: 1 }
+      ready:
+        type: json-rules-engine
+        name: Readiness endpoint
+        description: The declared service readiness endpoint responds successfully.
+        factIds: [bankingReliability]
+        rule:
+          conditions:
+            all:
+              - { fact: ready, operator: equal, value: 1 }
+      resources:
+        type: json-rules-engine
+        name: Container resource limits
+        description: The resolved deployment configuration contains CPU and memory limits.
+        factIds: [bankingReliability]
+        rule:
+          conditions:
+            all:
+              - { fact: resources, operator: equal, value: 1 }
+      healthcheck:
+        type: json-rules-engine
+        name: Automated liveness probe
+        description: The Compose service has an enabled executable healthcheck.
+        factIds: [bankingReliability]
+        rule:
+          conditions:
+            all:
+              - { fact: healthcheck, operator: equal, value: 1 }
+      shutdown:
+        type: json-rules-engine
+        name: Graceful shutdown observed
+        description: A restarted process observed the prior boot's shutdown marker.
+        factIds: [bankingReliability]
+        rule:
+          conditions:
+            all:
+              - { fact: shutdown, operator: equal, value: 1 }
+      owner:
+        type: json-rules-engine
+        name: Operational owner
+        description: The operational contact matches the component's registered owner group.
+        factIds: [bankingReliability]
+        rule:
+          conditions:
+            all:
+              - { fact: owner, operator: equal, value: 1 }
+      runbook:
+        type: json-rules-engine
+        name: Recovery runbook
+        description: The service has a runbook with a recovery section.
+        factIds: [bankingReliability]
+        rule:
+          conditions:
+            all:
+              - { fact: runbook, operator: equal, value: 1 }
+      dependencies:
+        type: json-rules-engine
+        name: Documented dependencies
+        description: The runbook names the configured downstream dependency.
+        factIds: [bankingReliability]
+        rule:
+          conditions:
+            all:
+              - { fact: dependencies, operator: equal, value: 1 }
+      criticality:
+        type: json-rules-engine
+        name: Declared criticality
+        description: The catalog component declares a supported criticality tier.
+        factIds: [bankingReliability]
+        rule:
+          conditions:
+            all:
+              - { fact: criticality, operator: equal, value: 1 }
+      rto:
+        type: json-rules-engine
+        name: Recovery time objective
+        description: The service profile gives a positive recovery time objective.
+        factIds: [bankingReliability]
+        rule:
+          conditions:
+            all:
+              - { fact: rto, operator: equal, value: 1 }
+      rpo:
+        type: json-rules-engine
+        name: Recovery point objective
+        description: The profile specifies an RPO or explains a stateless exemption.
+        factIds: [bankingReliability]
+        rule:
+          conditions:
+            all:
+              - { fact: rpo, operator: equal, value: 1 }
+      procedure:
+        type: json-rules-engine
+        name: Recovery procedure
+        description: The runbook includes a documented recovery procedure.
+        factIds: [bankingReliability]
+        rule:
+          conditions:
+            all:
+              - { fact: procedure, operator: equal, value: 1 }
+      recovery:
+        type: json-rules-engine
+        name: Observed restart recovery
+        description: The restart experiment observed recovery within the stated RTO.
+        factIds: [bankingReliability]
+        rule:
+          conditions:
+            all:
+              - { fact: recovery, operator: equal, value: 1 }
+      apiSpec:
+        type: json-rules-engine
+        name: Published API specification
+        description: The declared OpenAPI document is reachable and lists at least one path.
+        factIds: [bankingReliability]
+        rule:
+          conditions:
+            all:
+              - { fact: apiSpec, operator: equal, value: 1 }

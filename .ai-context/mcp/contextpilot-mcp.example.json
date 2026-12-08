@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "contextpilot": {
+      "type": "stdio",
+      "command": "ctxp",
+      "args": ["mcp"]
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "payment-service",
+  "route": "payments",
+  "dependency": "authentication-service",
+  "timeout_ms": 160,
+  "retries": 1,
+  "breaker": true,
+  "defer": true,
+  "ready": true,
+  "structured": true,
+  "metrics": true,
+  "base_latency_ms": 10,
+  "failure_every": 0,
+  "slo": 0.99,
+  "rto_seconds": 30,
+  "rpo": "N/A: stateless synthetic responses",
+  "operator": "payment-platform"
+}

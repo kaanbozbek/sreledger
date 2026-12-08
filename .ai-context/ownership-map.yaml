@@ -1,0 +1,50 @@
+version: 1
+
+rules:
+  - pattern: "frontend/src/components/**"
+    module: "frontend-ui"
+    context:
+      - ".ai-context/modules/frontend.md"
+      - ".ai-context/05_TEST_MAP.md"
+
+  - pattern: "frontend/src/api/**"
+    module: "frontend-api-client"
+    context:
+      - ".ai-context/modules/frontend.md"
+      - ".ai-context/03_API_MAP.md"
+
+  - pattern: "backend/**/api/**"
+    module: "backend-api"
+    context:
+      - ".ai-context/modules/backend.md"
+      - ".ai-context/03_API_MAP.md"
+      - ".ai-context/06_DATABASE_MAP.md"
+
+  - pattern: "backend/**/models/**"
+    module: "backend-db"
+    context:
+      - ".ai-context/modules/backend.md"
+      - ".ai-context/06_DATABASE_MAP.md"
+
+  - pattern: "infra/**"
+    module: "infra"
+    context:
+      - ".ai-context/modules/infra.md"
+      - ".ai-context/04_INFRA_MAP.md"
+      - ".ai-context/08_RUNTIME_MAP.md"
+
+  - pattern: ".github/workflows/**"
+    module: "ci-cd"
+    context:
+      - ".ai-context/04_INFRA_MAP.md"
+      - ".ai-context/05_TEST_MAP.md"
+
+  - pattern: "docker-compose*.yml"
+    module: "runtime"
+    context:
+      - ".ai-context/08_RUNTIME_MAP.md"
+
+  - pattern: "Dockerfile"
+    module: "runtime"
+    context:
+      - ".ai-context/08_RUNTIME_MAP.md"

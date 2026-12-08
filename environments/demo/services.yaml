@@ -1,0 +1,54 @@
+# The six packaged banking services. Identity, owner and dependsOn live in services/<name>/catalog-info.yaml.
+apiVersion: sreledger.dev/v1alpha1
+kind: ServiceReliability
+metadata:
+  name: payment-service
+spec:
+  profile: banking-demo
+  # The demo adapter reads the lab's own evidence endpoint, unchanged since v1.
+  adapter: demo
+---
+apiVersion: sreledger.dev/v1alpha1
+kind: ServiceReliability
+metadata:
+  name: authentication-service
+spec:
+  profile: banking-demo
+  # The demo adapter reads the lab's own evidence endpoint, unchanged since v1.
+  adapter: demo
+---
+apiVersion: sreledger.dev/v1alpha1
+kind: ServiceReliability
+metadata:
+  name: order-service
+spec:
+  profile: banking-demo
+  # The demo adapter reads the lab's own evidence endpoint, unchanged since v1.
+  adapter: demo
+---
+apiVersion: sreledger.dev/v1alpha1
+kind: ServiceReliability
+metadata:
+  name: notification-service
+spec:
+  profile: banking-demo
+  # The demo adapter reads the lab's own evidence endpoint, unchanged since v1.
+  adapter: demo
+---
+apiVersion: sreledger.dev/v1alpha1
+kind: ServiceReliability
+metadata:
+  name: customer-service
+spec:
+  profile: banking-demo
+  # The demo adapter reads the lab's own evidence endpoint, unchanged since v1.
+  adapter: demo
+---
+apiVersion: sreledger.dev/v1alpha1
+kind: ServiceReliability
+metadata:
+  name: legacy-integration-service
+spec:
+  profile: banking-demo
+  # The demo adapter reads the lab's own evidence endpoint, unchanged since v1.
+  adapter: demo

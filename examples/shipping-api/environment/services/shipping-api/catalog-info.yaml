@@ -1,0 +1,12 @@
+# Identity, owner, system and dependencies. SRE Ledger reads these; do not repeat them in reliability.yaml.
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: shipping-api
+  description: Quotes shipping prices from carriers
+spec:
+  type: service
+  lifecycle: production
+  owner: shipping-team
+  system: logistics
+  dependsOn: ['resource:carrier-gateway']

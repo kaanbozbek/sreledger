@@ -1,0 +1,242 @@
+[
+  {
+    "id": "metrics",
+    "name": "Prometheus endpoint",
+    "description": "GET /metrics returns a Prometheus exposition containing the business latency metric.",
+    "category": "Observability",
+    "weight": 3,
+    "remediation": "Expose the service's Prometheus registry at /metrics."
+  },
+  {
+    "id": "scrape",
+    "name": "Healthy scrape target",
+    "description": "Prometheus has a recent successful scrape for this service.",
+    "category": "Observability",
+    "weight": 3,
+    "remediation": "Inspect the target's last scrape error in Prometheus."
+  },
+  {
+    "id": "rate",
+    "name": "Request rate",
+    "description": "The two-minute business request rate is finite and the target is healthy.",
+    "category": "Observability",
+    "weight": 3,
+    "remediation": "Send business traffic and instrument its request counter."
+  },
+  {
+    "id": "errors",
+    "name": "Error fraction",
+    "description": "The error fraction is measurable from business outcomes in the observation window.",
+    "category": "Observability",
+    "weight": 3,
+    "remediation": "Record HTTP outcomes for all business requests."
+  },
+  {
+    "id": "histogram",
+    "name": "Latency histogram",
+    "description": "The request duration buckets yield a finite p95.",
+    "category": "Observability",
+    "weight": 4,
+    "remediation": "Observe each business request in the duration histogram."
+  },
+  {
+    "id": "logs",
+    "name": "Structured request logs",
+    "description": "A recent emitted JSON event identifies the service, response code and elapsed time.",
+    "category": "Observability",
+    "weight": 4,
+    "remediation": "Emit a JSON event with service, status and elapsed time."
+  },
+  {
+    "id": "alert",
+    "name": "Loaded alert rule",
+    "description": "The Prometheus rules API lists an alert for this service.",
+    "category": "Observability",
+    "weight": 5,
+    "remediation": "Load a service-specific error fraction alert in Prometheus."
+  },
+  {
+    "id": "slo",
+    "name": "Defined availability objective",
+    "description": "The effective service configuration declares an availability target between zero and one.",
+    "category": "Availability and SLO",
+    "weight": 5,
+    "remediation": "Set an availability target between zero and one."
+  },
+  {
+    "id": "sli",
+    "name": "Measurable availability",
+    "description": "Successful API acceptance can be measured over nonzero traffic.",
+    "category": "Availability and SLO",
+    "weight": 4,
+    "remediation": "Restore scraping and send representative traffic."
+  },
+  {
+    "id": "objective",
+    "name": "Availability meets objective",
+    "description": "The measured availability SLI meets the effective target.",
+    "category": "Availability and SLO",
+    "weight": 8,
+    "remediation": "Inspect errors, restore healthy behavior and observe one complete window."
+  },
+  {
+    "id": "budget",
+    "name": "Calculated error budget",
+    "description": "The measured error fraction and target produce a finite consumed budget.",
+    "category": "Availability and SLO",
+    "weight": 4,
+    "remediation": "Publish a target and a measured error fraction."
+  },
+  {
+    "id": "health",
+    "name": "Liveness endpoint",
+    "description": "The service responds successfully to its liveness request.",
+    "category": "Availability and SLO",
+    "weight": 4,
+    "remediation": "Restore HTTP 200 on /health."
+  },
+  {
+    "id": "timeout",
+    "name": "Bounded dependency timeout",
+    "description": "The profile supplies an explicit deadline to the outbound client.",
+    "category": "Resilience",
+    "weight": 4,
+    "remediation": "Configure an explicit outbound request deadline."
+  },
+  {
+    "id": "retry",
+    "name": "Observed retry",
+    "description": "The most recent qualifying outage trial observed an actual retry.",
+    "category": "Resilience",
+    "weight": 3,
+    "remediation": "Enable one bounded retry and rerun dependency unavailability."
+  },
+  {
+    "id": "breaker",
+    "name": "Observed open circuit",
+    "description": "The most recent qualifying outage trial observed an open circuit skip a request.",
+    "category": "Resilience",
+    "weight": 4,
+    "remediation": "Implement short-circuiting and rerun dependency unavailability."
+  },
+  {
+    "id": "latencyTest",
+    "name": "Latency experiment",
+    "description": "The last qualifying latency trial met its availability hypothesis.",
+    "category": "Resilience",
+    "weight": 4,
+    "remediation": "Run the 500 ms dependency latency experiment and meet the hypothesis."
+  },
+  {
+    "id": "failureTest",
+    "name": "Dependency outage experiment",
+    "description": "The last qualifying dependency outage trial met its availability hypothesis.",
+    "category": "Resilience",
+    "weight": 5,
+    "remediation": "Implement safe deferral or isolation and repeat the outage."
+  },
+  {
+    "id": "ready",
+    "name": "Readiness endpoint",
+    "description": "The declared service readiness endpoint responds successfully.",
+    "category": "Production Readiness",
+    "weight": 4,
+    "remediation": "Implement and verify /ready."
+  },
+  {
+    "id": "resources",
+    "name": "Container resource limits",
+    "description": "The resolved deployment configuration contains CPU and memory limits.",
+    "category": "Production Readiness",
+    "weight": 4,
+    "remediation": "Set both a memory and a CPU limit in Compose."
+  },
+  {
+    "id": "healthcheck",
+    "name": "Automated liveness probe",
+    "description": "The Compose service has an enabled executable healthcheck.",
+    "category": "Production Readiness",
+    "weight": 3,
+    "remediation": "Configure an executable container healthcheck."
+  },
+  {
+    "id": "shutdown",
+    "name": "Graceful shutdown observed",
+    "description": "A restarted process observed the prior boot's shutdown marker.",
+    "category": "Production Readiness",
+    "weight": 4,
+    "remediation": "Run a restart and confirm the previous boot completed its shutdown hook."
+  },
+  {
+    "id": "owner",
+    "name": "Operational owner",
+    "description": "The operational contact matches the component's registered owner group.",
+    "category": "Ownership and Documentation",
+    "weight": 4,
+    "remediation": "Map the operational contact to the component's registered owner group."
+  },
+  {
+    "id": "runbook",
+    "name": "Recovery runbook",
+    "description": "The service has a runbook with a recovery section.",
+    "category": "Ownership and Documentation",
+    "weight": 3,
+    "remediation": "Document executable recovery instructions in the service runbook."
+  },
+  {
+    "id": "dependencies",
+    "name": "Documented dependencies",
+    "description": "The runbook names the configured downstream dependency.",
+    "category": "Ownership and Documentation",
+    "weight": 2,
+    "remediation": "Name the catalog dependency and its role in the runbook."
+  },
+  {
+    "id": "criticality",
+    "name": "Declared criticality",
+    "description": "The catalog component declares a supported criticality tier.",
+    "category": "Ownership and Documentation",
+    "weight": 1,
+    "remediation": "Set the service criticality annotation."
+  },
+  {
+    "id": "rto",
+    "name": "Recovery time objective",
+    "description": "The service profile gives a positive recovery time objective.",
+    "category": "Recovery Readiness",
+    "weight": 1,
+    "remediation": "Document a positive recovery deadline in seconds."
+  },
+  {
+    "id": "rpo",
+    "name": "Recovery point objective",
+    "description": "The profile specifies an RPO or explains a stateless exemption.",
+    "category": "Recovery Readiness",
+    "weight": 1,
+    "remediation": "Define an RPO or document why the workload is stateless."
+  },
+  {
+    "id": "procedure",
+    "name": "Recovery procedure",
+    "description": "The runbook includes a documented recovery procedure.",
+    "category": "Recovery Readiness",
+    "weight": 1,
+    "remediation": "Write a recovery section in the service runbook."
+  },
+  {
+    "id": "recovery",
+    "name": "Observed restart recovery",
+    "description": "The restart experiment observed recovery within the stated RTO.",
+    "category": "Recovery Readiness",
+    "weight": 2,
+    "remediation": "Run the restart experiment and meet the recovery deadline."
+  },
+  {
+    "id": "apiSpec",
+    "name": "Published API specification",
+    "description": "The declared OpenAPI document is reachable and lists at least one path.",
+    "category": "Production Readiness",
+    "weight": 3,
+    "remediation": "Serve an OpenAPI 3 document and declare its URL in spec.endpoints.openapi."
+  }
+]

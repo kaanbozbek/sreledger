@@ -1,0 +1,18 @@
+{
+  "name": "customer-service",
+  "route": "customers",
+  "dependency": "legacy-integration-service",
+  "timeout_ms": 850,
+  "retries": 0,
+  "breaker": false,
+  "defer": false,
+  "ready": true,
+  "structured": false,
+  "metrics": true,
+  "base_latency_ms": 25,
+  "failure_every": 0,
+  "slo": null,
+  "rto_seconds": null,
+  "rpo": null,
+  "operator": null
+}

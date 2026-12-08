@@ -1,0 +1,18 @@
+{
+  "name": "legacy-integration-service",
+  "route": "settlements",
+  "dependency": "clearing-rail",
+  "timeout_ms": null,
+  "retries": 0,
+  "breaker": false,
+  "defer": false,
+  "ready": false,
+  "structured": false,
+  "metrics": false,
+  "base_latency_ms": 280,
+  "failure_every": 5,
+  "slo": null,
+  "rto_seconds": null,
+  "rpo": null,
+  "operator": null
+}

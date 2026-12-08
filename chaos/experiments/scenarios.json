@@ -1,0 +1,67 @@
+{
+  "latency": {
+    "name": "500 ms dependency latency",
+    "hypothesis": "Availability stays at or above 95% with 500 ms additional downstream latency.",
+    "steady_state": "At least 95% successful business responses in 1.5 seconds of baseline probes.",
+    "duration_seconds": {
+      "default": 12,
+      "minimum": 3,
+      "maximum": 60
+    },
+    "success_criteria": "At least 95% successful business responses during and after injection.",
+    "abort_conditions": "Emergency stop, or eight consecutive failed probes during injection.",
+    "cleanup": "Stop extra probes, restore the healthy fault mode, and sample business responses."
+  },
+  "unavailable": {
+    "name": "Dependency unavailability",
+    "hypothesis": "Service accepts at least 95% of requests while its dependency refuses connections.",
+    "steady_state": "At least 95% successful business responses in 1.5 seconds of baseline probes.",
+    "duration_seconds": {
+      "default": 12,
+      "minimum": 3,
+      "maximum": 60
+    },
+    "success_criteria": "At least 95% successful business responses during and after injection.",
+    "abort_conditions": "Emergency stop, or eight consecutive failed probes during injection.",
+    "cleanup": "Stop extra probes, restore the healthy fault mode, and sample business responses."
+  },
+  "http500": {
+    "name": "HTTP 500 response",
+    "hypothesis": "HTTP errors are visible during injection and baseline success returns after cleanup.",
+    "steady_state": "At least 95% successful business responses in 1.5 seconds of baseline probes.",
+    "duration_seconds": {
+      "default": 12,
+      "minimum": 3,
+      "maximum": 60
+    },
+    "success_criteria": "Zero successful requests during injection and >=95% success after cleanup.",
+    "abort_conditions": "Emergency stop or operation error.",
+    "cleanup": "Stop extra probes, restore the healthy fault mode, and sample business responses."
+  },
+  "restart": {
+    "name": "Container restart",
+    "hypothesis": "A new process boot becomes healthy inside the documented RTO.",
+    "steady_state": "At least 95% successful business responses in 1.5 seconds of baseline probes.",
+    "duration_seconds": {
+      "default": 12,
+      "minimum": 3,
+      "maximum": 60
+    },
+    "success_criteria": "New boot, shutdown marker from the preceding boot, recovery within RTO and >=95% after cleanup.",
+    "abort_conditions": "Emergency stop or operation error.",
+    "cleanup": "Stop extra probes, restore the healthy fault mode, and sample business responses."
+  },
+  "load": {
+    "name": "Increased traffic",
+    "hypothesis": "Four concurrent probe workers sustain at least 95% success.",
+    "steady_state": "At least 95% successful business responses in 1.5 seconds of baseline probes.",
+    "duration_seconds": {
+      "default": 12,
+      "minimum": 3,
+      "maximum": 60
+    },
+    "success_criteria": "At least 95% successful business responses during and after injection.",
+    "abort_conditions": "Emergency stop, or eight consecutive failed probes during injection.",
+    "cleanup": "Stop extra probes, restore the healthy fault mode, and sample business responses."
+  }
+}

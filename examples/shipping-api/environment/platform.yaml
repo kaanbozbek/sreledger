@@ -1,0 +1,23 @@
+# SRE Ledger environment for the shipping-api example.
+# Start: python scripts/lab.py own up --env examples/shipping-api/environment
+apiVersion: sreledger.dev/v1alpha1
+kind: Platform
+metadata:
+  name: shipping-example
+spec:
+  mode: own                      # read-only: no fault injection, load or restarts
+  services:
+    - services/*/reliability.yaml
+  network:
+    # Only these destinations may be probed. Use host:port or CIDR (10.0.0.0/8).
+    # Cloud metadata and link-local addresses are always refused.
+    allow:
+      - shipping-api:8080
+      - label-printer:8080
+  integrations:
+    prometheus:
+      url: http://prometheus:9090
+      # bearerToken: ${PROMETHEUS_BEARER_TOKEN}   # secrets only as env references
+    # grafana:
+    #   url: https://grafana.example.internal
+    #   serviceLink: "{url}/d/service-overview?var-service={service}"

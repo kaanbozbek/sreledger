@@ -1,0 +1,12 @@
+{
+  "generated_at": "2026-12-08 10:24:07 T\u00fcrkiye Standart Saati",
+  "generator": "contextpilot",
+  "detected_types": [
+    "node",
+    "python",
+    "docker",
+    "k8s"
+  ],
+  "graphify_available": false,
+  "repomix_ran": false
+}

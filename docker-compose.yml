@@ -1,0 +1,134 @@
+name: banking-reliability-lab
+x-bank: &bank
+  image: banking-reliability-service:local
+  build:
+    context: .
+    dockerfile: services/Dockerfile
+  restart: unless-stopped
+  mem_limit: 192m
+  cpus: 0.5
+  logging: { options: { max-size: 5m, max-file: '2' } }
+x-probe: &probe
+  test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=2)"]
+  interval: 10s
+  timeout: 4s
+  retries: 5
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: lab
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-lab}
+      POSTGRES_DB: lab
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U lab -d lab]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  clearing-rail:
+    <<: *bank
+    healthcheck: *probe
+    environment: { SERVICE: clearing-rail }
+  payment-service:
+    <<: *bank
+    healthcheck: *probe
+    environment: { SERVICE: payment-service }
+  authentication-service:
+    <<: *bank
+    healthcheck: *probe
+    environment: { SERVICE: authentication-service }
+  order-service:
+    <<: *bank
+    healthcheck: *probe
+    environment: { SERVICE: order-service }
+  notification-service:
+    <<: *bank
+    healthcheck: *probe
+    environment: { SERVICE: notification-service }
+  customer-service:
+    <<: *bank
+    healthcheck: *probe
+    environment: { SERVICE: customer-service }
+  legacy-integration-service:
+    <<: *bank
+    environment: { SERVICE: legacy-integration-service }
+  traffic:
+    <<: *bank
+    command: [python, -u, load-testing/traffic.py]
+    environment: { TRAFFIC_INTERVAL: '${TRAFFIC_INTERVAL:-0.7}' }
+  control:
+    <<: *bank
+    healthcheck: *probe
+    command: [uvicorn, chaos.control:app, --host, 0.0.0.0, --port, '8000', --no-access-log]
+    environment:
+      PGHOST: postgres
+      PGDATABASE: lab
+      PGUSER: lab
+      PGPASSWORD: ${POSTGRES_PASSWORD:-local-lab}
+    volumes:
+      - ./docker-compose.yml:/lab/deployment.yml:ro
+    depends_on: { postgres: { condition: service_healthy } }
+  collector:
+    build:
+      context: .
+      dockerfile: reliability/Dockerfile
+    image: sreledger-collector:local
+    restart: unless-stopped
+    mem_limit: 160m
+    logging: { options: { max-size: 5m, max-file: '2' } }
+    # Writable so services added in the portal's form are saved under environments/demo/services/.
+    user: "${SRELEDGER_UID:-65534}:${SRELEDGER_GID:-65534}"
+    volumes:
+      - ./environments/demo:/lab/environment
+    depends_on: { control: { condition: service_healthy } }
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    command: [--config.file=/etc/prometheus/prometheus.yml, --storage.tsdb.retention.time=32d]
+    ports: ['127.0.0.1:19090:9090']
+    volumes:
+      - ./infrastructure/prometheus:/etc/prometheus:ro
+      - promdata:/prometheus
+  grafana:
+    image: grafana/grafana:12.3.1
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: 'true'
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-local-viewer-lab}
+    ports: ['127.0.0.1:13001:3000']
+    volumes:
+      - ./infrastructure/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infrastructure/grafana/dashboards:/lab/dashboards:ro
+  backstage:
+    build: ./backstage
+    image: banking-reliability-portal:local
+    ports: ['127.0.0.1:17007:7007']
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-lab}
+      RELIABILITY_COLLECTOR_URL: http://collector:8000
+      RELIABILITY_CONTROL_URL: http://control:8000
+    volumes:
+      - ./catalog:/lab/catalog:ro
+      - ./services:/lab/services:ro
+      - ./reliability/rules:/lab/rules:ro
+      - ./environments/demo:/lab/environment:ro
+    depends_on:
+      postgres: { condition: service_healthy }
+      control: { condition: service_healthy }
+      collector: { condition: service_healthy }
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://localhost:7007/.backstage/health/v1/readiness').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+  ui:
+    # SRE Ledger UI (separate repository, default ../sreledger). Started when that folder exists.
+    profiles: [ui]
+    build: ${SRELEDGER_UI_DIR:-../sreledger}
+    image: sreledger-ui:local
+    restart: unless-stopped
+    ports: ['127.0.0.1:17080:8080']
+    depends_on: { backstage: { condition: service_healthy } }
+volumes:
+  pgdata:
+  promdata:

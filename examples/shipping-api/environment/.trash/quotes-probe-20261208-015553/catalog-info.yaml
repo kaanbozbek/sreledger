@@ -1,0 +1,10 @@
+# Managed by the SRE Ledger service form. Hand edits are kept; comments are not.
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: quotes-probe
+  description: 'Form test: second probe of the shipping quotes API'
+spec:
+  type: service
+  lifecycle: production
+  owner: shipping-team

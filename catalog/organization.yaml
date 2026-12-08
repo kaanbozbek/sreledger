@@ -1,0 +1,44 @@
+apiVersion: backstage.io/v1alpha1
+kind: Domain
+metadata: { name: banking }
+spec: { owner: payment-platform }
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata: { name: digital-bank }
+spec: { owner: payment-platform, domain: banking }
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata: { name: clearing-rail }
+spec: { type: clearing-simulator, owner: integration-platform, system: digital-bank }
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata: { name: payment-platform, title: Payment Platform }
+spec: { type: team, children: [] }
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata: { name: identity-platform, title: Identity Platform }
+spec: { type: team, children: [] }
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata: { name: transaction-platform, title: Transaction Platform }
+spec: { type: team, children: [] }
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata: { name: communication-platform, title: Communication Platform }
+spec: { type: team, children: [] }
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata: { name: customer-platform, title: Customer Platform }
+spec: { type: team, children: [] }
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata: { name: integration-platform, title: Integration Platform }
+spec: { type: team, children: [] }

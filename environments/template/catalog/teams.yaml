@@ -1,0 +1,10 @@
+# Your teams (Group) and systems. Service owners in catalog-info.yaml must name one of these groups.
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata: { name: my-team, title: My Team }
+spec: { type: team, children: [] }
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata: { name: my-system }
+spec: { owner: my-team }

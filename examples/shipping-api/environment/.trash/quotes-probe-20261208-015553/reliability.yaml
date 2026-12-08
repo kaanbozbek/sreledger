@@ -1,0 +1,26 @@
+# Managed by the SRE Ledger service form. Hand edits are kept; comments are not.
+apiVersion: sreledger.dev/v1alpha1
+kind: ServiceReliability
+metadata:
+  name: quotes-probe
+spec:
+  profile: service-basics
+  criticality: tier-2
+  endpoints:
+    health: http://shipping-api:8080/healthz
+    ready: http://shipping-api:8080/readyz
+    metrics: http://shipping-api:8080/metrics
+  runbook: RUNBOOK.md
+  slo:
+    availability: 0.97
+    window: 5m
+  prometheus:
+    selector: job="shipping-api"
+    requests: sum(rate(shipping_http_requests_total{$selector}[$window]))
+    errors: sum(rate(shipping_http_requests_total{$selector,code=~"5.."}[$window]))
+    latencyP95: histogram_quantile(0.95, sum by (le) (rate(shipping_request_duration_seconds_bucket{$selector}[$window])))
+  resilience:
+    timeoutMs: 2000
+  recovery:
+    rtoSeconds: 300
+    rpo: 'N/A: nothing is stored'

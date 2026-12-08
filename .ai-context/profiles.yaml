@@ -1,0 +1,56 @@
+version: 1
+
+profiles:
+  default:
+    read:
+      - ".ai-context/00_PROJECT_OVERVIEW.md"
+      - ".ai-context/latest-impact.md"
+    avoid:
+      - "node_modules/"
+      - "dist/"
+      - "build/"
+      - "coverage/"
+
+  frontend:
+    read:
+      - ".ai-context/00_PROJECT_OVERVIEW.md"
+      - ".ai-context/modules/frontend.md"
+      - ".ai-context/05_TEST_MAP.md"
+    avoid:
+      - "backend/"
+      - "infra/"
+
+  backend-api:
+    read:
+      - ".ai-context/00_PROJECT_OVERVIEW.md"
+      - ".ai-context/modules/backend.md"
+      - ".ai-context/03_API_MAP.md"
+      - ".ai-context/06_DATABASE_MAP.md"
+      - ".ai-context/05_TEST_MAP.md"
+    avoid: []
+
+  infra:
+    read:
+      - ".ai-context/00_PROJECT_OVERVIEW.md"
+      - ".ai-context/modules/infra.md"
+      - ".ai-context/04_INFRA_MAP.md"
+      - ".ai-context/08_RUNTIME_MAP.md"
+    avoid: []
+
+  fullstack:
+    read:
+      - ".ai-context/00_PROJECT_OVERVIEW.md"
+      - ".ai-context/modules/frontend.md"
+      - ".ai-context/modules/backend.md"
+      - ".ai-context/03_API_MAP.md"
+      - ".ai-context/06_DATABASE_MAP.md"
+      - ".ai-context/05_TEST_MAP.md"
+    avoid: []
+
+  ai-analysis:
+    read:
+      - ".ai-context/00_PROJECT_OVERVIEW.md"
+      - ".ai-context/modules/ai-analysis.md"
+      - ".ai-context/07_INTEGRATIONS.md"
+      - ".ai-context/protected-files.md"
+    avoid: []

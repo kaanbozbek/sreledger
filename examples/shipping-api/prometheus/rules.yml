@@ -1,0 +1,8 @@
+groups:
+  - name: shipping
+    rules:
+      - alert: ShippingApiErrorBudgetBurn
+        expr: sum(rate(shipping_http_requests_total{job="shipping-api",code=~"5.."}[5m])) / sum(rate(shipping_http_requests_total{job="shipping-api"}[5m])) > 0.05
+        for: 5m
+        labels: { service: shipping-api, severity: page }
+        annotations: { summary: shipping-api is burning its error budget }

@@ -1,0 +1,1788 @@
+[
+  {
+    "path": "compose.own.yaml",
+    "lang": "yaml",
+    "imports": [],
+    "exports": [
+      "services",
+      "volumes"
+    ],
+    "classes": [
+      "service: postgres",
+      "service: collector",
+      "service: backstage",
+      "service: ui",
+      "service: db"
+    ],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "docker-compose.yml",
+    "lang": "yaml",
+    "imports": [],
+    "exports": [
+      "name",
+      "services",
+      "volumes",
+      "x-bank",
+      "x-probe"
+    ],
+    "classes": [
+      "service: build",
+      "service: postgres",
+      "service: clearing-rail",
+      "service: payment-service",
+      "service: authentication-service",
+      "service: order-service",
+      "service: notification-service",
+      "service: customer-service",
+      "service: legacy-integration-service",
+      "service: traffic",
+      "service: control",
+      "service: collector",
+      "service: prometheus",
+      "service: grafana",
+      "service: backstage",
+      "service: ui",
+      "service: pgdata",
+      "service: promdata"
+    ],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "backstage/.yarnrc.yml",
+    "lang": "yaml",
+    "imports": [],
+    "exports": [
+      "enableImmutableInstalls",
+      "enableTelemetry",
+      "networkConcurrency",
+      "nodeLinker"
+    ],
+    "classes": [],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "backstage/app-config.own.yaml",
+    "lang": "yaml",
+    "imports": [],
+    "exports": [
+      "app",
+      "backend",
+      "catalog",
+      "organization"
+    ],
+    "classes": [],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "backstage/app-config.yaml",
+    "lang": "yaml",
+    "imports": [],
+    "exports": [
+      "app",
+      "auth",
+      "backend",
+      "catalog",
+      "organization",
+      "permission"
+    ],
+    "classes": [],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "backstage/backstage.json",
+    "lang": "json",
+    "imports": [],
+    "exports": [
+      "version"
+    ],
+    "classes": [],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "backstage/package.json",
+    "lang": "json",
+    "imports": [],
+    "exports": [
+      "name",
+      "private",
+      "version",
+      "packageManager",
+      "workspaces",
+      "devDependencies",
+      "resolutions"
+    ],
+    "classes": [],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "backstage/rules.yaml",
+    "lang": "yaml",
+    "imports": [],
+    "exports": [
+      "techInsights"
+    ],
+    "classes": [],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "backstage/tsconfig.json",
+    "lang": "json",
+    "imports": [],
+    "exports": [
+      "extends",
+      "include",
+      "exclude",
+      "compilerOptions"
+    ],
+    "classes": [],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "backstage/packages/app/package.json",
+    "lang": "json",
+    "imports": [],
+    "exports": [
+      "name",
+      "version",
+      "private",
+      "bundled",
+      "backstage",
+      "scripts",
+      "dependencies"
+    ],
+    "classes": [],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "backstage/packages/app/src/App.tsx",
+    "lang": "typescript",
+    "imports": [
+      "@backstage/frontend-defaults",
+      "@material-ui/icons/Assessment",
+      "@material-ui/icons/FlashOn",
+      "react-router-dom"
+    ],
+    "exports": [],
+    "classes": [],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "backstage/packages/app/src/Dashboard.tsx",
+    "lang": "typescript",
+    "imports": [
+      "react",
+      "react",
+      "react-router-dom"
+    ],
+    "exports": [
+      "Dashboard()"
+    ],
+    "classes": [],
+    "functions": [
+      "useApi()",
+      "useCallback()",
+      "useEffect()",
+      "useRef()",
+      "useSearchParams()",
+      "useState()"
+    ],
+    "routes": []
+  },
+  {
+    "path": "backstage/packages/app/src/index.tsx",
+    "lang": "typescript",
+    "imports": [
+      "react-dom/client",
+      "./App"
+    ],
+    "exports": [],
+    "classes": [],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "backstage/packages/backend/package.json",
+    "lang": "json",
+    "imports": [],
+    "exports": [
+      "name",
+      "version",
+      "private",
+      "backstage",
+      "main",
+      "dependencies"
+    ],
+    "classes": [],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "backstage/packages/backend/src/history.ts",
+    "lang": "typescript",
+    "imports": [
+      "@backstage/catalog-model",
+      "@backstage-community/plugin-tech-insights-backend-module-jsonfc",
+      "./model"
+    ],
+    "exports": [
+      "attachHistory()"
+    ],
+    "classes": [],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "backstage/packages/backend/src/index.ts",
+    "lang": "typescript",
+    "imports": [
+      "@backstage/backend-defaults",
+      "./retriever",
+      "./portal"
+    ],
+    "exports": [],
+    "classes": [],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "backstage/packages/backend/src/model.test.ts",
+    "lang": "typescript",
+    "imports": [
+      "node:assert/strict",
+      "node:test",
+      "./model"
+    ],
+    "exports": [],
+    "classes": [],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "backstage/packages/backend/src/model.ts",
+    "lang": "typescript",
+    "imports": [
+      "node:fs"
+    ],
+    "exports": [
+      "profileOf()",
+      "score()",
+      "definitions",
+      "LEGACY_CHECKS",
+      "legacyProfile",
+      "retrieverId",
+      "collectorUrl",
+      "controlUrl",
+      "maxAge"
+    ],
+    "classes": [],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "backstage/packages/backend/src/portal.ts",
+    "lang": "typescript",
+    "imports": [
+      "@backstage/catalog-client",
+      "express",
+      "express-promise-router",
+      "./model"
+    ],
+    "exports": [
+      "reliabilityPlugin"
+    ],
+    "classes": [],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "backstage/packages/backend/src/retriever.ts",
+    "lang": "typescript",
+    "imports": [
+      "./history",
+      "@backstage/catalog-client",
+      "@backstage/catalog-model",
+      "@backstage-community/plugin-tech-insights-backend",
+      "./model"
+    ],
+    "exports": [
+      "configuredServices()",
+      "serviceReliability",
+      "moduleReliability"
+    ],
+    "classes": [],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "catalog/organization.yaml",
+    "lang": "yaml",
+    "imports": [],
+    "exports": [
+      "apiVersion",
+      "kind",
+      "metadata",
+      "spec"
+    ],
+    "classes": [
+      "kind: Domain"
+    ],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "chaos/control.py",
+    "lang": "python",
+    "imports": [
+      "asyncio",
+      "json",
+      "time",
+      "uuid",
+      "contextlib",
+      "datetime",
+      "pathlib",
+      "typing",
+      "httpx",
+      "psycopg",
+      "fastapi",
+      "fastapi.responses",
+      "prometheus_client",
+      "psycopg.types.json",
+      "pydantic",
+      "reliability.collect",
+      "reliability.collect"
+    ],
+    "exports": [],
+    "classes": [
+      "Run"
+    ],
+    "functions": [
+      "stamp",
+      "db",
+      "history",
+      "lifespan",
+      "origin",
+      "set_fault",
+      "sample",
+      "probe",
+      "evidence",
+      "wait_for_boot",
+      "experiment",
+      "health",
+      "metrics",
+      "probe",
+      "state",
+      "run",
+      "stop",
+      "config",
+      "reset",
+      "facts"
+    ],
+    "routes": [
+      "GET /health",
+      "GET /metrics",
+      "GET /state",
+      "POST /run",
+      "POST /stop",
+      "POST /config/{name}/{action}",
+      "POST /reset",
+      "GET /evidence/{name}"
+    ]
+  },
+  {
+    "path": "chaos/experiments/scenarios.json",
+    "lang": "json",
+    "imports": [],
+    "exports": [
+      "latency",
+      "unavailable",
+      "http500",
+      "restart",
+      "load"
+    ],
+    "classes": [],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "environments/demo/platform.yaml",
+    "lang": "yaml",
+    "imports": [],
+    "exports": [
+      "apiVersion",
+      "kind",
+      "metadata",
+      "spec"
+    ],
+    "classes": [
+      "service: network",
+      "service: integrations",
+      "kind: Platform"
+    ],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "environments/demo/services.yaml",
+    "lang": "yaml",
+    "imports": [],
+    "exports": [
+      "apiVersion",
+      "kind",
+      "metadata",
+      "spec"
+    ],
+    "classes": [
+      "kind: ServiceReliability"
+    ],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "environments/template/platform.yaml",
+    "lang": "yaml",
+    "imports": [],
+    "exports": [
+      "apiVersion",
+      "kind",
+      "metadata",
+      "spec"
+    ],
+    "classes": [
+      "service: services",
+      "service: network",
+      "kind: Platform"
+    ],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "environments/template/catalog/teams.yaml",
+    "lang": "yaml",
+    "imports": [],
+    "exports": [
+      "apiVersion",
+      "kind",
+      "metadata",
+      "spec"
+    ],
+    "classes": [
+      "kind: Group"
+    ],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "examples/shipping-api/compose.yaml",
+    "lang": "yaml",
+    "imports": [],
+    "exports": [
+      "name",
+      "networks",
+      "services"
+    ],
+    "classes": [
+      "service: shipping-api",
+      "service: shipping-traffic",
+      "service: prometheus",
+      "service: label-printer",
+      "service: label-traffic",
+      "service: default"
+    ],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "examples/shipping-api/app/server.py",
+    "lang": "python",
+    "imports": [
+      "json",
+      "os",
+      "random",
+      "sys",
+      "threading",
+      "time",
+      "urllib.request",
+      "http.server"
+    ],
+    "exports": [],
+    "classes": [
+      "Handler"
+    ],
+    "functions": [
+      "observe",
+      "exposition",
+      "send",
+      "do_GET",
+      "log_message",
+      "traffic"
+    ],
+    "routes": []
+  },
+  {
+    "path": "examples/shipping-api/environment/platform.yaml",
+    "lang": "yaml",
+    "imports": [],
+    "exports": [
+      "apiVersion",
+      "kind",
+      "metadata",
+      "spec"
+    ],
+    "classes": [
+      "service: services",
+      "service: network",
+      "service: integrations",
+      "kind: Platform"
+    ],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "examples/shipping-api/environment/.trash/quotes-probe-20261208-015553/catalog-info.yaml",
+    "lang": "yaml",
+    "imports": [],
+    "exports": [
+      "apiVersion",
+      "kind",
+      "metadata",
+      "spec"
+    ],
+    "classes": [
+      "kind: Component"
+    ],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "examples/shipping-api/environment/.trash/quotes-probe-20261208-015553/reliability.yaml",
+    "lang": "yaml",
+    "imports": [],
+    "exports": [
+      "apiVersion",
+      "kind",
+      "metadata",
+      "spec"
+    ],
+    "classes": [
+      "kind: ServiceReliability"
+    ],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "examples/shipping-api/environment/catalog/teams.yaml",
+    "lang": "yaml",
+    "imports": [],
+    "exports": [
+      "apiVersion",
+      "kind",
+      "metadata",
+      "spec"
+    ],
+    "classes": [
+      "kind: Group"
+    ],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "examples/shipping-api/environment/services/shipping-api/catalog-info.yaml",
+    "lang": "yaml",
+    "imports": [],
+    "exports": [
+      "apiVersion",
+      "kind",
+      "metadata",
+      "spec"
+    ],
+    "classes": [
+      "kind: Component"
+    ],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "examples/shipping-api/environment/services/shipping-api/reliability.yaml",
+    "lang": "yaml",
+    "imports": [],
+    "exports": [
+      "apiVersion",
+      "kind",
+      "metadata",
+      "spec"
+    ],
+    "classes": [
+      "kind: ServiceReliability"
+    ],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "examples/shipping-api/extra/label-printer/catalog-info.yaml",
+    "lang": "yaml",
+    "imports": [],
+    "exports": [
+      "apiVersion",
+      "kind",
+      "metadata",
+      "spec"
+    ],
+    "classes": [
+      "kind: Component"
+    ],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "examples/shipping-api/extra/label-printer/reliability.yaml",
+    "lang": "yaml",
+    "imports": [],
+    "exports": [
+      "apiVersion",
+      "kind",
+      "metadata",
+      "spec"
+    ],
+    "classes": [
+      "kind: ServiceReliability"
+    ],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "examples/shipping-api/prometheus/prometheus.yml",
+    "lang": "yaml",
+    "imports": [],
+    "exports": [
+      "global",
+      "rule_files",
+      "scrape_configs"
+    ],
+    "classes": [],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "examples/shipping-api/prometheus/rules.yml",
+    "lang": "yaml",
+    "imports": [],
+    "exports": [
+      "groups"
+    ],
+    "classes": [],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "infrastructure/grafana/dashboards/chaos.json",
+    "lang": "json",
+    "imports": [],
+    "exports": [
+      "uid",
+      "title",
+      "schemaVersion",
+      "refresh",
+      "time",
+      "templating",
+      "panels"
+    ],
+    "classes": [],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "infrastructure/grafana/dashboards/dependency.json",
+    "lang": "json",
+    "imports": [],
+    "exports": [
+      "uid",
+      "title",
+      "schemaVersion",
+      "refresh",
+      "time",
+      "templating",
+      "panels"
+    ],
+    "classes": [],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "infrastructure/grafana/dashboards/platform.json",
+    "lang": "json",
+    "imports": [],
+    "exports": [
+      "uid",
+      "title",
+      "schemaVersion",
+      "refresh",
+      "time",
+      "templating",
+      "panels"
+    ],
+    "classes": [],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "infrastructure/grafana/dashboards/service.json",
+    "lang": "json",
+    "imports": [],
+    "exports": [
+      "uid",
+      "title",
+      "schemaVersion",
+      "refresh",
+      "time",
+      "templating",
+      "panels"
+    ],
+    "classes": [],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "infrastructure/grafana/dashboards/slo.json",
+    "lang": "json",
+    "imports": [],
+    "exports": [
+      "uid",
+      "title",
+      "schemaVersion",
+      "refresh",
+      "time",
+      "templating",
+      "panels"
+    ],
+    "classes": [],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "infrastructure/grafana/provisioning/dashboards/provider.yml",
+    "lang": "yaml",
+    "imports": [],
+    "exports": [
+      "apiVersion",
+      "providers"
+    ],
+    "classes": [],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "infrastructure/grafana/provisioning/datasources/source.yml",
+    "lang": "yaml",
+    "imports": [],
+    "exports": [
+      "apiVersion",
+      "datasources"
+    ],
+    "classes": [],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "infrastructure/kubernetes/bank.yaml",
+    "lang": "yaml",
+    "imports": [],
+    "exports": [
+      "apiVersion",
+      "kind",
+      "metadata",
+      "spec"
+    ],
+    "classes": [
+      "kind: Deployment"
+    ],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "infrastructure/prometheus/prometheus.yml",
+    "lang": "yaml",
+    "imports": [],
+    "exports": [
+      "global",
+      "rule_files",
+      "scrape_configs",
+      "storage"
+    ],
+    "classes": [],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "infrastructure/prometheus/rules.yml",
+    "lang": "yaml",
+    "imports": [],
+    "exports": [
+      "groups"
+    ],
+    "classes": [],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "load-testing/traffic.py",
+    "lang": "python",
+    "imports": [
+      "asyncio",
+      "json",
+      "os",
+      "pathlib",
+      "httpx"
+    ],
+    "exports": [],
+    "classes": [],
+    "functions": [
+      "worker",
+      "main"
+    ],
+    "routes": []
+  },
+  {
+    "path": "reliability/collect.py",
+    "lang": "python",
+    "imports": [
+      "asyncio",
+      "json",
+      "math",
+      "time",
+      "datetime",
+      "pathlib",
+      "httpx",
+      "yaml"
+    ],
+    "exports": [],
+    "classes": [],
+    "functions": [
+      "get",
+      "number",
+      "recent",
+      "collect",
+      "record"
+    ],
+    "routes": []
+  },
+  {
+    "path": "reliability/config.py",
+    "lang": "python",
+    "imports": [
+      "__future__",
+      "ipaddress",
+      "json",
+      "os",
+      "re",
+      "dataclasses",
+      "pathlib",
+      "typing",
+      "urllib.parse",
+      "yaml",
+      "reliability.netguard",
+      "reliability.netguard",
+      "reliability.netguard"
+    ],
+    "exports": [],
+    "classes": [
+      "Issue",
+      "Profile",
+      "Prometheus",
+      "ServiceConfig",
+      "Platform",
+      "_Reader"
+    ],
+    "functions": [
+      "as_dict",
+      "snapshot",
+      "managed_allow_file",
+      "chaos_enabled",
+      "issue",
+      "get",
+      "resolve_env",
+      "load_check_catalog",
+      "load_profile",
+      "window_seconds",
+      "load_service",
+      "load_platform"
+    ],
+    "routes": []
+  },
+  {
+    "path": "reliability/engine.py",
+    "lang": "python",
+    "imports": [
+      "__future__",
+      "urllib.parse",
+      "httpx",
+      "reliability.adapters",
+      "reliability.config",
+      "reliability.netguard"
+    ],
+    "exports": [],
+    "classes": [
+      "Context"
+    ],
+    "functions": [
+      "redact",
+      "record",
+      "fetch",
+      "capabilities",
+      "evaluate",
+      "links"
+    ],
+    "routes": []
+  },
+  {
+    "path": "reliability/manage.py",
+    "lang": "python",
+    "imports": [
+      "__future__",
+      "os",
+      "re",
+      "time",
+      "pathlib",
+      "typing",
+      "yaml",
+      "pydantic",
+      "reliability.config",
+      "reliability.netguard"
+    ],
+    "exports": [],
+    "classes": [
+      "Endpoints",
+      "PromDraft",
+      "Draft"
+    ],
+    "functions": [
+      "documents",
+      "needed_hosts",
+      "build",
+      "writable",
+      "folder",
+      "save",
+      "load_draft",
+      "remove"
+    ],
+    "routes": []
+  },
+  {
+    "path": "reliability/netguard.py",
+    "lang": "python",
+    "imports": [
+      "__future__",
+      "asyncio",
+      "ipaddress",
+      "socket",
+      "dataclasses",
+      "urllib.parse"
+    ],
+    "exports": [],
+    "classes": [
+      "Rule",
+      "Guard"
+    ],
+    "functions": [
+      "port_ok",
+      "parse_rule",
+      "static_check",
+      "check"
+    ],
+    "routes": []
+  },
+  {
+    "path": "reliability/service.py",
+    "lang": "python",
+    "imports": [
+      "__future__",
+      "asyncio",
+      "os",
+      "time",
+      "contextlib",
+      "pathlib",
+      "urllib.parse",
+      "httpx",
+      "fastapi",
+      "reliability.config",
+      "reliability.engine",
+      "dataclasses",
+      "reliability"
+    ],
+    "exports": [],
+    "classes": [],
+    "functions": [
+      "current",
+      "lifespan",
+      "health",
+      "services",
+      "evidence",
+      "status",
+      "manage_info",
+      "manage_test",
+      "manage_get",
+      "manage_put",
+      "manage_delete"
+    ],
+    "routes": [
+      "GET /health",
+      "GET /services",
+      "GET /evidence/{name}",
+      "GET /status",
+      "GET /manage",
+      "POST /manage/test",
+      "GET /manage/services/{name}",
+      "PUT /manage/services/{name}",
+      "DELETE /manage/services/{name}"
+    ]
+  },
+  {
+    "path": "reliability/validate.py",
+    "lang": "python",
+    "imports": [
+      "sys",
+      "reliability.config",
+      "reliability.service"
+    ],
+    "exports": [],
+    "classes": [],
+    "functions": [
+      "main"
+    ],
+    "routes": []
+  },
+  {
+    "path": "reliability/adapters/declared.py",
+    "lang": "python",
+    "imports": [],
+    "exports": [],
+    "classes": [],
+    "functions": [
+      "unavailable",
+      "run"
+    ],
+    "routes": []
+  },
+  {
+    "path": "reliability/adapters/documentation.py",
+    "lang": "python",
+    "imports": [
+      "re"
+    ],
+    "exports": [],
+    "classes": [],
+    "functions": [
+      "unavailable",
+      "run"
+    ],
+    "routes": []
+  },
+  {
+    "path": "reliability/adapters/openapi.py",
+    "lang": "python",
+    "imports": [],
+    "exports": [],
+    "classes": [],
+    "functions": [
+      "unavailable",
+      "run"
+    ],
+    "routes": []
+  },
+  {
+    "path": "reliability/adapters/prometheus.py",
+    "lang": "python",
+    "imports": [
+      "math",
+      "httpx",
+      "reliability.config"
+    ],
+    "exports": [],
+    "classes": [],
+    "functions": [
+      "unavailable",
+      "query",
+      "run",
+      "alert"
+    ],
+    "routes": []
+  },
+  {
+    "path": "reliability/adapters/runtime.py",
+    "lang": "python",
+    "imports": [],
+    "exports": [],
+    "classes": [],
+    "functions": [
+      "unavailable",
+      "run",
+      "exposition",
+      "probe"
+    ],
+    "routes": []
+  },
+  {
+    "path": "reliability/adapters/__init__.py",
+    "lang": "python",
+    "imports": [
+      "__future__",
+      "dataclasses",
+      "typing",
+      "reliability.adapters"
+    ],
+    "exports": [],
+    "classes": [
+      "Adapter"
+    ],
+    "functions": [
+      "capability_groups"
+    ],
+    "routes": []
+  },
+  {
+    "path": "reliability/profiles/banking-demo.yaml",
+    "lang": "yaml",
+    "imports": [],
+    "exports": [
+      "apiVersion",
+      "kind",
+      "metadata",
+      "spec"
+    ],
+    "classes": [
+      "kind: ScoringProfile"
+    ],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "reliability/profiles/service-basics.yaml",
+    "lang": "yaml",
+    "imports": [],
+    "exports": [
+      "apiVersion",
+      "kind",
+      "metadata",
+      "spec"
+    ],
+    "classes": [
+      "kind: ScoringProfile"
+    ],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "scripts/baseline.py",
+    "lang": "python",
+    "imports": [
+      "sys",
+      "time",
+      "httpx"
+    ],
+    "exports": [],
+    "classes": [],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "scripts/lab.py",
+    "lang": "python",
+    "imports": [
+      "argparse",
+      "os",
+      "re",
+      "secrets",
+      "shutil",
+      "subprocess",
+      "sys",
+      "pathlib"
+    ],
+    "exports": [],
+    "classes": [],
+    "functions": [
+      "compose",
+      "baseline",
+      "read_env",
+      "own",
+      "main"
+    ],
+    "routes": []
+  },
+  {
+    "path": "services/app.py",
+    "lang": "python",
+    "imports": [
+      "asyncio",
+      "json",
+      "os",
+      "signal",
+      "time",
+      "uuid",
+      "contextlib",
+      "pathlib",
+      "typing",
+      "httpx",
+      "fastapi",
+      "fastapi.responses",
+      "prometheus_client",
+      "pydantic",
+      "services.window"
+    ],
+    "exports": [],
+    "classes": [
+      "Fault"
+    ],
+    "functions": [
+      "slo",
+      "lifespan",
+      "active",
+      "health",
+      "lookup",
+      "ready",
+      "metrics",
+      "fault",
+      "configure",
+      "restart",
+      "evidence",
+      "downstream",
+      "business"
+    ],
+    "routes": [
+      "GET /health",
+      "GET /internal/lookup",
+      "GET /ready",
+      "GET /metrics",
+      "POST /internal/fault",
+      "POST /internal/slo/{action}",
+      "POST /internal/restart",
+      "GET /internal/evidence",
+      "GET /v1/"
+    ]
+  },
+  {
+    "path": "services/window.py",
+    "lang": "python",
+    "imports": [
+      "bisect",
+      "time",
+      "collections",
+      "dataclasses",
+      "prometheus_client"
+    ],
+    "exports": [],
+    "classes": [
+      "Second",
+      "TrafficWindow"
+    ],
+    "functions": [
+      "observe",
+      "publish"
+    ],
+    "routes": []
+  },
+  {
+    "path": "services/authentication-service/catalog-info.yaml",
+    "lang": "yaml",
+    "imports": [],
+    "exports": [
+      "apiVersion",
+      "kind",
+      "metadata",
+      "spec"
+    ],
+    "classes": [
+      "kind: Component"
+    ],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "services/authentication-service/profile.json",
+    "lang": "json",
+    "imports": [],
+    "exports": [
+      "name",
+      "route",
+      "dependency",
+      "timeout_ms",
+      "retries",
+      "breaker",
+      "defer",
+      "ready",
+      "structured",
+      "metrics",
+      "base_latency_ms",
+      "failure_every",
+      "slo",
+      "rto_seconds",
+      "rpo",
+      "operator"
+    ],
+    "classes": [],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "services/customer-service/catalog-info.yaml",
+    "lang": "yaml",
+    "imports": [],
+    "exports": [
+      "apiVersion",
+      "kind",
+      "metadata",
+      "spec"
+    ],
+    "classes": [
+      "kind: Component"
+    ],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "services/customer-service/profile.json",
+    "lang": "json",
+    "imports": [],
+    "exports": [
+      "name",
+      "route",
+      "dependency",
+      "timeout_ms",
+      "retries",
+      "breaker",
+      "defer",
+      "ready",
+      "structured",
+      "metrics",
+      "base_latency_ms",
+      "failure_every",
+      "slo",
+      "rto_seconds",
+      "rpo",
+      "operator"
+    ],
+    "classes": [],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "services/legacy-integration-service/catalog-info.yaml",
+    "lang": "yaml",
+    "imports": [],
+    "exports": [
+      "apiVersion",
+      "kind",
+      "metadata",
+      "spec"
+    ],
+    "classes": [
+      "kind: Component"
+    ],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "services/legacy-integration-service/profile.json",
+    "lang": "json",
+    "imports": [],
+    "exports": [
+      "name",
+      "route",
+      "dependency",
+      "timeout_ms",
+      "retries",
+      "breaker",
+      "defer",
+      "ready",
+      "structured",
+      "metrics",
+      "base_latency_ms",
+      "failure_every",
+      "slo",
+      "rto_seconds",
+      "rpo",
+      "operator"
+    ],
+    "classes": [],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "services/notification-service/catalog-info.yaml",
+    "lang": "yaml",
+    "imports": [],
+    "exports": [
+      "apiVersion",
+      "kind",
+      "metadata",
+      "spec"
+    ],
+    "classes": [
+      "kind: Component"
+    ],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "services/notification-service/profile.json",
+    "lang": "json",
+    "imports": [],
+    "exports": [
+      "name",
+      "route",
+      "dependency",
+      "timeout_ms",
+      "retries",
+      "breaker",
+      "defer",
+      "ready",
+      "structured",
+      "metrics",
+      "base_latency_ms",
+      "failure_every",
+      "slo",
+      "rto_seconds",
+      "rpo",
+      "operator"
+    ],
+    "classes": [],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "services/order-service/catalog-info.yaml",
+    "lang": "yaml",
+    "imports": [],
+    "exports": [
+      "apiVersion",
+      "kind",
+      "metadata",
+      "spec"
+    ],
+    "classes": [
+      "kind: Component"
+    ],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "services/order-service/profile.json",
+    "lang": "json",
+    "imports": [],
+    "exports": [
+      "name",
+      "route",
+      "dependency",
+      "timeout_ms",
+      "retries",
+      "breaker",
+      "defer",
+      "ready",
+      "structured",
+      "metrics",
+      "base_latency_ms",
+      "failure_every",
+      "slo",
+      "rto_seconds",
+      "rpo",
+      "operator"
+    ],
+    "classes": [],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "services/payment-service/catalog-info.yaml",
+    "lang": "yaml",
+    "imports": [],
+    "exports": [
+      "apiVersion",
+      "kind",
+      "metadata",
+      "spec"
+    ],
+    "classes": [
+      "kind: Component"
+    ],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "services/payment-service/profile.json",
+    "lang": "json",
+    "imports": [],
+    "exports": [
+      "name",
+      "route",
+      "dependency",
+      "timeout_ms",
+      "retries",
+      "breaker",
+      "defer",
+      "ready",
+      "structured",
+      "metrics",
+      "base_latency_ms",
+      "failure_every",
+      "slo",
+      "rto_seconds",
+      "rpo",
+      "operator"
+    ],
+    "classes": [],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "tests/acceptance_own.py",
+    "lang": "python",
+    "imports": [
+      "json",
+      "os",
+      "shutil",
+      "subprocess",
+      "sys",
+      "time",
+      "urllib.error",
+      "urllib.request",
+      "pathlib",
+      "client"
+    ],
+    "exports": [],
+    "classes": [],
+    "functions": [
+      "step",
+      "ok",
+      "run",
+      "infra",
+      "lab_own",
+      "status_of",
+      "overview",
+      "checks",
+      "refreshed",
+      "prepare",
+      "main",
+      "verify"
+    ],
+    "routes": []
+  },
+  {
+    "path": "tests/browser.py",
+    "lang": "python",
+    "imports": [
+      "os",
+      "re",
+      "pathlib",
+      "playwright.sync_api"
+    ],
+    "exports": [],
+    "classes": [],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "tests/client.py",
+    "lang": "python",
+    "imports": [
+      "json",
+      "time",
+      "urllib.error",
+      "urllib.request"
+    ],
+    "exports": [],
+    "classes": [],
+    "functions": [
+      "http",
+      "token",
+      "api",
+      "until",
+      "payment",
+      "check"
+    ],
+    "routes": []
+  },
+  {
+    "path": "tests/controls.py",
+    "lang": "python",
+    "imports": [
+      "json",
+      "subprocess",
+      "time",
+      "urllib.error",
+      "client"
+    ],
+    "exports": [],
+    "classes": [],
+    "functions": [
+      "internal",
+      "report"
+    ],
+    "routes": []
+  },
+  {
+    "path": "tests/feedback.py",
+    "lang": "python",
+    "imports": [
+      "time",
+      "client"
+    ],
+    "exports": [],
+    "classes": [],
+    "functions": [
+      "main",
+      "degraded_sample",
+      "recovered_sample"
+    ],
+    "routes": []
+  },
+  {
+    "path": "tests/persistence.py",
+    "lang": "python",
+    "imports": [
+      "subprocess",
+      "client"
+    ],
+    "exports": [],
+    "classes": [],
+    "functions": [],
+    "routes": []
+  },
+  {
+    "path": "tests/smoke.py",
+    "lang": "python",
+    "imports": [
+      "urllib.parse",
+      "client"
+    ],
+    "exports": [],
+    "classes": [],
+    "functions": [
+      "main",
+      "scrape_targets_ready",
+      "services_with_traffic"
+    ],
+    "routes": []
+  },
+  {
+    "path": "tests/test_observations.py",
+    "lang": "python",
+    "imports": [
+      "time",
+      "unittest",
+      "datetime",
+      "httpx",
+      "reliability.collect"
+    ],
+    "exports": [],
+    "classes": [
+      "Observations"
+    ],
+    "functions": [
+      "query",
+      "test_missing_ambiguous_or_nonfinite_telemetry",
+      "test_zero_is_real_evidence",
+      "test_experiment_freshness_and_latest_failure"
+    ],
+    "routes": []
+  },
+  {
+    "path": "tests/test_platform.py",
+    "lang": "python",
+    "imports": [
+      "os",
+      "tempfile",
+      "textwrap",
+      "unittest",
+      "pathlib",
+      "httpx",
+      "reliability.config",
+      "reliability.engine",
+      "reliability.netguard",
+      "reliability.manage",
+      "reliability",
+      "reliability",
+      "reliability",
+      "reliability"
+    ],
+    "exports": [],
+    "classes": [
+      "Env",
+      "Config",
+      "Network",
+      "Adapters",
+      "ServiceForm"
+    ],
+    "functions": [
+      "load",
+      "cleanup",
+      "setUp",
+      "tearDown",
+      "env",
+      "test_valid_environment_has_no_issues",
+      "test_issue_names_file_field_and_value",
+      "test_unknown_profile_bad_selector_and_disallowed_host",
+      "test_literal_token_rejected_and_never_echoed",
+      "test_env_reference_supplies_secret_without_issue",
+      "test_demo_adapter_and_chaos_refused_outside_demo",
+      "test_custom_profile_from_environment",
+      "test_bad_profile_names_field",
+      "test_packaged_environments_are_valid",
+      "test_duplicate_service_reported",
+      "test_rules_refuse_everything_and_metadata",
+      "test_guard",
+      "test_static_check",
+      "prom_payload",
+      "setUp",
+      "tearDown",
+      "handler",
+      "run_eval",
+      "test_all_evidence_measured",
+      "test_prometheus_outage_is_unknown_and_health_still_measured",
+      "test_errors_lower_availability_below_objective",
+      "test_no_traffic_is_unknown_not_perfect",
+      "test_unconfigured_prometheus_never_passes_or_excuses",
+      "test_openapi_adapter_pass_and_fail",
+      "test_openapi_adapter_undeclared_is_unknown",
+      "test_experiment_checks_in_profile_are_unknown_with_reason",
+      "test_policy_blocks_metadata_endpoint",
+      "test_secret_query_strings_are_redacted_in_evidence",
+      "setUp",
+      "tearDown",
+      "draft",
+      "test_save_writes_valid_files_and_approved_host",
+      "test_unapproved_host_is_reported_not_written",
+      "test_metadata_address_can_never_be_approved",
+      "test_unknown_owner_and_duplicate_and_remove"
+    ],
+    "routes": []
+  },
+  {
+    "path": "tests/test_window.py",
+    "lang": "python",
+    "imports": [
+      "unittest",
+      "unittest.mock",
+      "prometheus_client",
+      "services"
+    ],
+    "exports": [],
+    "classes": [
+      "TrafficWindowTests"
+    ],
+    "functions": [
+      "test_mixed_outcomes_age_out_after_120_seconds"
+    ],
+    "routes": []
+  }
+]

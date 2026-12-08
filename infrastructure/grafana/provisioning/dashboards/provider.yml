@@ -1,0 +1,6 @@
+apiVersion: 1
+providers:
+  - name: Banking laboratory
+    type: file
+    options:
+      path: /lab/dashboards

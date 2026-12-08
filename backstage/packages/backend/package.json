@@ -1,0 +1,26 @@
+{
+  "name": "backend",
+  "version": "1.0.0",
+  "private": true,
+  "backstage": {
+    "role": "backend"
+  },
+  "main": "src/index.ts",
+  "dependencies": {
+    "@backstage/backend-defaults": "0.17.7",
+    "@backstage/backend-plugin-api": "1.10.0",
+    "@backstage/catalog-client": "1.16.1",
+    "@backstage/catalog-model": "1.10.0",
+    "@backstage/plugin-app-backend": "0.5.17",
+    "@backstage/plugin-catalog-backend": "3.9.0",
+    "@backstage/plugin-auth-backend": "0.30.0",
+    "@backstage/plugin-auth-backend-module-guest-provider": "0.2.22",
+    "@backstage/plugin-permission-backend": "0.7.15",
+    "@backstage/plugin-permission-backend-module-allow-all-policy": "0.2.22",
+    "app": "workspace:*",
+    "pg": "8.16.3",
+    "@backstage-community/plugin-tech-insights-node": "2.9.0",
+    "@backstage-community/plugin-tech-insights-backend": "3.1.0",
+    "@backstage-community/plugin-tech-insights-backend-module-jsonfc": "0.10.0"
+  }
+}

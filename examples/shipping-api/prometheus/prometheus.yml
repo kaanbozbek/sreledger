@@ -1,0 +1,9 @@
+# Stands in for "your existing Prometheus". It scrapes the example services and
+# carries one alert rule labelled with the service name, which the alert check looks for.
+global: { scrape_interval: 5s, evaluation_interval: 5s }
+rule_files: [rules.yml]
+scrape_configs:
+  - job_name: shipping-api
+    static_configs: [{ targets: ['shipping-api:8080'] }]
+  - job_name: label-printer
+    static_configs: [{ targets: ['label-printer:8080'] }]

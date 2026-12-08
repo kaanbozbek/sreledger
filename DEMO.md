@@ -1,6 +1,6 @@
 # Three-minute walkthrough
 
-Before presenting, run `python scripts/lab.py up`, then `python scripts/lab.py chaos`. Let the two-minute traffic window settle and confirm payment has a measurable, passing SLO. Run this walkthrough on the local Compose stack.
+Before presenting, run `python scripts/lab.py up` and give the automatic baseline experiments about three minutes. Let the two-minute traffic window settle and confirm payment has a measurable, passing SLO. Run this walkthrough on the local Compose stack.
 
 | Time | Action | Evidence to show |
 |---|---|---|

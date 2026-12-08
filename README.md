@@ -53,17 +53,16 @@ Install Docker with Compose v2 and Python 3.9 or later. Linux containers are req
 
 ```sh
 python scripts/lab.py up
-python scripts/lab.py chaos
 python scripts/lab.py test
 ```
 
-Open the portal and select **Enter** on the Guest card. The first catalog ingestion and scheduled evaluation take about one to two minutes. The `chaos` command runs 18 short experiments to establish baseline resilience and recovery evidence. Scores change as measurements arrive. Missing instrumentation and failed trials are intentional. [Open Backstage](http://localhost:17007/reliability) · [Grafana](http://localhost:13001/d/bank-platform) · [Prometheus targets](http://localhost:19090/targets)
+Open the portal and select **Enter** on the Guest card. The first catalog ingestion and scheduled evaluation take about one to two minutes. The Chaos Lab coordinator runs 18 short experiments on its own (about three minutes after startup, then again whenever a result is older than 12 hours) so resilience and recovery checks always have current evidence. Set `LAB_AUTO_EXPERIMENTS=0` in `.env` to turn that off and run `python scripts/lab.py chaos` by hand instead. Scores change as measurements arrive. Missing instrumentation and failed trials are intentional. [Open Backstage](http://localhost:17007/reliability) · [Grafana](http://localhost:13001/d/bank-platform) · [Prometheus targets](http://localhost:19090/targets)
 
 | Command | Effect |
 |---|---|
 | `make up` | Build both lab images, start Compose, wait for startup |
 | `make status`, `make logs` | Show container status or follow recent logs |
-| `make chaos` | Gather real baseline experiments for all six services |
+| `make chaos` | Rerun the baseline experiments for all six services now |
 | `make test` | Run portal lint, type checks, unit tests and API smoke tests |
 | `make demo` | Gather baseline trials and test the payment degradation/recovery loop |
 | `make down` | Stop the project and preserve its named data volumes |

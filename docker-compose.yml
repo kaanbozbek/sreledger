@@ -68,6 +68,8 @@ services:
       PGDATABASE: lab
       PGUSER: lab
       PGPASSWORD: ${POSTGRES_PASSWORD:-local-lab}
+      LAB_AUTO_EXPERIMENTS: ${LAB_AUTO_EXPERIMENTS:-1}
+      LAB_EXPERIMENT_REFRESH_HOURS: ${LAB_EXPERIMENT_REFRESH_HOURS:-12}
     volumes:
       - ./docker-compose.yml:/lab/deployment.yml:ro
     depends_on: { postgres: { condition: service_healthy } }

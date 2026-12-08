@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import os
 import time
 import uuid
 from contextlib import asynccontextmanager
@@ -25,6 +26,13 @@ current = None
 background = None
 lock = asyncio.Lock()
 client: httpx.AsyncClient
+# Keep baseline evidence fresh without a manual `lab.py chaos`: the collector ignores results older
+# than 24 hours, so short latency/unavailable/restart trials run at startup and when they age past this.
+AUTO = os.environ.get("LAB_AUTO_EXPERIMENTS", "1") != "0"
+REFRESH = float(os.environ.get("LAB_EXPERIMENT_REFRESH_HOURS", "12")) * 3600
+AUTO_SCENARIOS = ("latency", "unavailable", "restart")
+RETRY_AFTER = 1800  # a run that ended in ERROR is not retried sooner than this
+auto_task = None
 
 
 def stamp():
@@ -56,7 +64,12 @@ async def lifespan(_):
         "CREATE TABLE IF NOT EXISTS lab_experiments (id uuid PRIMARY KEY, service text NOT NULL, started timestamptz NOT NULL, report jsonb NOT NULL)"
     )
     db("ALTER TABLE lab_experiments ADD COLUMN IF NOT EXISTS revision bigserial")
+    global auto_task
+    if AUTO:
+        auto_task = asyncio.create_task(keep_fresh())
     yield
+    if auto_task:
+        auto_task.cancel()
     if background and not background.done():
         current["stop"].set()
         await background
@@ -251,21 +264,66 @@ async def state():
     }
 
 
-@app.post("/run")
-async def run(spec: Run):
+async def start(name, scenario, seconds, auto=False):
     global current, background
-    origin(spec.service)
     async with lock:
+        if current and current.get("auto") and not auto:
+            # A manual run waits for the scheduled trial in progress (seconds) instead of failing.
+            await asyncio.wait({background}, timeout=60)
         if current:
             raise HTTPException(409, "An experiment is already running")
         current = {
             "id": str(uuid.uuid4()),
-            "service": spec.service,
-            "scenario": spec.scenario,
+            "service": name,
+            "scenario": scenario,
+            "auto": auto,
             "stop": asyncio.Event(),
         }
-        background = asyncio.create_task(experiment(spec.service, spec.scenario, spec.seconds, current))
-        return {"id": current["id"]}
+        background = asyncio.create_task(experiment(name, scenario, seconds, current))
+        return current["id"], background
+
+
+def age(report):
+    return (datetime.now(timezone.utc) - datetime.fromisoformat(report["ended"])).total_seconds()
+
+
+def due(name, scenario):
+    reports = [r for r in history(name) if r["scenario"] == scenario and "ended" in r]
+    if any(r["status"] in ("PASS", "FAIL") and age(r) < REFRESH for r in reports):
+        return False
+    return not any(age(r) < RETRY_AFTER for r in reports)
+
+
+async def keep_fresh():
+    await asyncio.sleep(15)
+    while True:
+        waiting = False
+        for name in sorted(PROFILES):
+            try:
+                await evidence(name)
+            except httpx.HTTPError:
+                waiting = True  # not up yet; try again on the next short pass
+                continue
+            for scenario in AUTO_SCENARIOS:
+                try:
+                    if not due(name, scenario):
+                        continue
+                    while current:
+                        await asyncio.sleep(2)
+                    _, task = await start(name, scenario, 4, auto=True)
+                    await task
+                    print(f"auto experiment {name} {scenario} done", flush=True)
+                    await asyncio.sleep(2)
+                except Exception as exc:
+                    print(f"auto experiment {name} {scenario}: {exc}", flush=True)
+        await asyncio.sleep(30 if waiting else 600)
+
+
+@app.post("/run")
+async def run(spec: Run):
+    origin(spec.service)
+    run_id, _ = await start(spec.service, spec.scenario, spec.seconds)
+    return {"id": run_id}
 
 
 @app.post("/stop")

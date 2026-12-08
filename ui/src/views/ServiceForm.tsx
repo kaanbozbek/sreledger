@@ -54,6 +54,8 @@ export function ServiceForm({ info, editName, onSaved, onCancel }: { info: Manag
   if (!draft) return <LoadingState label="Loading service files" />;
 
   const create = !editName;
+  const external = !!draft.identityExternal;
+  const switching = !!editName && !!info.convertible?.includes(editName);
   const set = (patch: Partial<Draft>) => { setDraft({ ...draft, ...patch }); if (test) setStale(true); };
   const setEndpoint = (k: keyof Draft['endpoints'], v: string) => set({ endpoints: { ...draft.endpoints, [k]: v } });
   const setProm = (k: keyof Draft['prometheus'], v: string) => set({ prometheus: { ...draft.prometheus, [k]: v } });
@@ -114,37 +116,47 @@ export function ServiceForm({ info, editName, onSaved, onCancel }: { info: Manag
     <a href="#/catalog" className="mb-3 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900"><ArrowLeft size={14} /> Catalog</a>
     <PageHeader
       eyebrow="Service inventory"
-      title={create ? 'Add service' : `Edit ${editName}`}
-      description="Registers the service in the catalog and tells the collector what to measure. Only read-only probes are made; nothing is injected into the service."
+      title={create ? 'Add service' : switching ? `Measure ${editName} with Prometheus` : `Edit ${editName}`}
+      description={external
+        ? 'Sets what the collector measures for this lab service. Identity stays in the packaged catalog. Only read-only probes are made; nothing is injected into the service.'
+        : 'Registers the service in the catalog and tells the collector what to measure. Only read-only probes are made; nothing is injected into the service.'}
       actions={<>
         <button className="secondary-button" onClick={onCancel}>Cancel</button>
         <button className="secondary-button" onClick={() => void runTest()} disabled={!!busy || !draft.name}>{busy === 'test' ? <LoaderCircle size={16} className="animate-spin" /> : <FlaskConical size={16} />} Test connection</button>
-        <button className="primary-button" onClick={() => void save()} disabled={!!busy || !draft.name || !draft.owner || !draft.profile}>{busy === 'save' ? <LoaderCircle size={16} className="animate-spin" /> : <Save size={16} />} {create ? 'Add service' : 'Save changes'}</button>
+        <button className="primary-button" onClick={() => void save()} disabled={!!busy || !draft.name || (!draft.owner && !external) || !draft.profile}>{busy === 'save' ? <LoaderCircle size={16} className="animate-spin" /> : <Save size={16} />} {create ? 'Add service' : switching ? 'Switch to Prometheus' : 'Save changes'}</button>
       </>}
     />
     {error && <ErrorBanner message={error} />}
+    {external && <div role="note" className="mb-5 flex gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-900">
+      <AlertTriangle size={18} className="mt-0.5 shrink-0 text-amber-600" />
+      <div>{switching
+        ? <><strong>{draft.name}</strong> is scored from the lab's own evidence today. Saving switches it to Prometheus measurement with the values below, which were filled in from that evidence. Its chaos experiment checks (retry, circuit breaker, latency and outage experiments) no longer count, and the runbook must be added again below. </>
+        : <><strong>{draft.name}</strong> is a lab service measured with Prometheus. </>}
+        Owner, system and dependencies stay in the packaged catalog and cannot be changed here. To go back, use <em>Restore lab evidence</em> in the catalog.</div>
+    </div>}
     <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
       <div className="space-y-5">
-        <Section title="Identity and ownership" description="Written to catalog-info.yaml, the file Backstage reads.">
+        <Section title="Identity and ownership" description={external ? 'Read from the packaged catalog; not changed by this form.' : 'Written to catalog-info.yaml, the file Backstage reads.'}>
           <Field label="Service name" htmlFor="sf-name" hint={create ? 'Lowercase letters, digits and dashes. It cannot be changed later.' : 'The name cannot be changed.'} issue={issue('metadata.name')}>
             <input id="sf-name" className="control" value={draft.name} disabled={!create} autoComplete="off" spellCheck={false} placeholder="shipping-api" onChange={(e) => set({ name: e.target.value.toLowerCase() })} />
           </Field>
           <Field label="Owner team" htmlFor="sf-owner" issue={issue('spec.owner')} hint={draft.newTeam ? 'A Group entity is written to catalog/team-<name>.yaml.' : undefined}>
-            <select id="sf-owner" className="control" value={draft.newTeam ? NEW_TEAM : draft.owner} onChange={(e) => (e.target.value === NEW_TEAM ? set({ newTeam: true, owner: '' }) : set({ newTeam: false, owner: e.target.value }))}>
+            <select id="sf-owner" className="control" disabled={external} value={draft.newTeam ? NEW_TEAM : draft.owner} onChange={(e) => (e.target.value === NEW_TEAM ? set({ newTeam: true, owner: '' }) : set({ newTeam: false, owner: e.target.value }))}>
               {info.teams.map((t) => <option key={t.name} value={t.name}>{t.title}</option>)}
               <option value={NEW_TEAM}>Create a new team…</option>
             </select>
             {draft.newTeam && <input aria-label="New team name" className="control mt-2" value={draft.owner} placeholder="logistics" autoComplete="off" spellCheck={false} onChange={(e) => set({ owner: e.target.value.toLowerCase() })} />}
           </Field>
-          <Field label="Description" htmlFor="sf-desc" wide><input id="sf-desc" className="control" value={draft.description} placeholder="Quotes shipping prices for checkout" onChange={(e) => set({ description: e.target.value })} /></Field>
+          <Field label="Description" htmlFor="sf-desc" wide><input id="sf-desc" className="control" disabled={external} value={draft.description} placeholder="Quotes shipping prices for checkout" onChange={(e) => set({ description: e.target.value })} /></Field>
           <Field label="System" htmlFor="sf-system" issue={issue('spec.system')}>
-            <select id="sf-system" className="control" value={draft.system} onChange={(e) => set({ system: e.target.value })}><option value="">None</option>{info.systems.map((s) => <option key={s.name} value={s.name}>{s.title}</option>)}{draft.system && !info.systems.some((s) => s.name === draft.system) && <option value={draft.system}>{draft.system}</option>}</select>
+            <select id="sf-system" className="control" disabled={external} value={draft.system} onChange={(e) => set({ system: e.target.value })}><option value="">None</option>{info.systems.map((s) => <option key={s.name} value={s.name}>{s.title}</option>)}{draft.system && !info.systems.some((s) => s.name === draft.system) && <option value={draft.system}>{draft.system}</option>}</select>
           </Field>
-          <Field label="Lifecycle" htmlFor="sf-life"><select id="sf-life" className="control" value={draft.lifecycle} onChange={(e) => set({ lifecycle: e.target.value as Draft['lifecycle'] })}><option value="production">Production</option><option value="experimental">Experimental</option><option value="deprecated">Deprecated</option></select></Field>
+          <Field label="Lifecycle" htmlFor="sf-life"><select id="sf-life" className="control" disabled={external} value={draft.lifecycle} onChange={(e) => set({ lifecycle: e.target.value as Draft['lifecycle'] })}><option value="production">Production</option><option value="experimental">Experimental</option><option value="deprecated">Deprecated</option></select></Field>
           <Field label="Criticality" htmlFor="sf-crit" issue={issue('spec.criticality')}><select id="sf-crit" className="control" value={draft.criticality} onChange={(e) => set({ criticality: e.target.value })}><option value="">Not set</option><option value="tier-1">Tier 1 · customer facing, critical</option><option value="tier-2">Tier 2 · important</option><option value="tier-3">Tier 3 · internal</option></select></Field>
           <Field label="Scoring profile" htmlFor="sf-profile" issue={issue('spec.profile')} hint={info.profiles.find((p) => p.id === draft.profile)?.description}><select id="sf-profile" className="control" value={draft.profile} onChange={(e) => set({ profile: e.target.value })}>{info.profiles.map((p) => <option key={p.id} value={p.id}>{p.id} {p.version}</option>)}</select></Field>
         </Section>
 
+        {!external && <fieldset>
         <section className="surface p-5 sm:p-6">
           <p className="text-base font-bold text-slate-950">Dependencies <span className="font-normal text-slate-400">({draft.dependsOn.length})</span></p>
           <p className="mt-1 text-sm text-slate-500">What this service calls. Shown in the Catalog Graph and used for dependency checks.</p>
@@ -153,6 +165,7 @@ export function ServiceForm({ info, editName, onSaved, onCancel }: { info: Manag
           <div className="mt-3 grid max-h-56 gap-2 overflow-y-auto sm:grid-cols-2 lg:grid-cols-3">{depList.map((t) => <label key={t.ref} className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm transition ${draft.dependsOn.includes(t.ref) ? 'border-teal-300 bg-teal-50/60 text-teal-900' : 'border-slate-200 text-slate-700 hover:border-slate-300'}`}><input type="checkbox" className="h-4 w-4 accent-teal-700" checked={draft.dependsOn.includes(t.ref)} onChange={() => toggleDep(t.ref)} /><span className="min-w-0 flex-1 truncate">{t.label}</span><span className="text-[10px] text-slate-400">{t.kind}</span></label>)}</div>
           {depList.length === 0 && <p className="mt-3 text-xs text-slate-400">{targets.length ? 'No match.' : 'The catalog has no other components or resources yet.'}</p>}
         </section>
+        </fieldset>}
 
         <Section title="Endpoints" description="URLs the collector probes with read-only GET requests. Each host must be allowed by the network policy.">
           <Field label="Health" htmlFor="sf-health" issue={issue('spec.endpoints.health')}><input id="sf-health" className="control font-mono text-xs" value={draft.endpoints.health} placeholder="http://shipping-api:8080/healthz" spellCheck={false} onChange={(e) => setEndpoint('health', e.target.value)} /></Field>
@@ -221,8 +234,10 @@ export function ServiceForm({ info, editName, onSaved, onCancel }: { info: Manag
         <div className="surface p-5">
           <div className="flex items-center justify-between"><p className="text-sm font-bold text-slate-900">Files written</p><FileText size={17} className="text-slate-400" /></div>
           <ul className="mt-4 space-y-2 font-mono text-[11px] text-slate-600">
-            <li>services/{draft.name || '<name>'}/catalog-info.yaml</li>
+            {!external && <li>services/{draft.name || '<name>'}/catalog-info.yaml</li>}
             <li>services/{draft.name || '<name>'}/reliability.yaml</li>
+            {switching && <li>services/{draft.name}/lab-origin.yaml</li>}
+            {switching && <li>services.yaml (this service's entry moves out)</li>}
             {runbookMode === 'text' && draft.runbookText.trim() && <li>services/{draft.name || '<name>'}/RUNBOOK.md</li>}
             {draft.newTeam && <li>catalog/team-{draft.owner || '<team>'}.yaml</li>}
             {draft.approveHosts.length > 0 && <li>network.managed.yaml</li>}

@@ -145,6 +145,8 @@ export interface Draft {
   runbookText: string;
   dashboard: string;
   approveHosts: string[];
+  /** Set by the collector: identity lives in the packaged catalog, only reliability.yaml is written. */
+  identityExternal?: boolean;
 }
 
 export interface Choice { name: string; title: string }
@@ -157,6 +159,10 @@ export interface ManageInfo {
   allow: string[];
   prometheus: boolean;
   editable: string[];
+  /** Lab services that can be switched from lab evidence to Prometheus measurement. */
+  convertible?: string[];
+  /** Lab services already switched; removing one restores its lab evidence. */
+  converted?: string[];
   teams: Choice[];
   systems: Choice[];
   components: Choice[];

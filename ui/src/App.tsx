@@ -121,9 +121,12 @@ export default function App(): JSX.Element {
 
   async function remove(name: string) {
     setRemoving(null);
+    const restoring = !!data?.manage?.converted?.includes(name);
     try {
       await api.deleteService(name);
-      setToast({ message: `${name} removed. Its files were moved to .trash/ in the environment folder.`, tone: 'ok' });
+      setToast({ message: restoring
+        ? `${name} is measured from the lab evidence again. The metrics configuration was moved to .trash/.`
+        : `${name} removed. Its files were moved to .trash/ in the environment folder.`, tone: 'ok' });
       await api.refresh().catch(() => undefined);
       await load();
     } catch (e) {
@@ -133,7 +136,8 @@ export default function App(): JSX.Element {
 
   const page = navigation.find((n) => n.key === route.view) ?? navigation[3];
   const status = data?.status ?? null;
-  const editable = new Set(data?.manage?.enabled ? data.manage.editable : []);
+  const editable = new Set(data?.manage?.enabled ? [...data.manage.editable, ...(data.manage.convertible ?? [])] : []);
+  const restoring = !!removing && !!data?.manage?.converted?.includes(removing);
 
   function content(): JSX.Element {
     if (!data) return error ? <ErrorState message={error} onRetry={() => void load()} /> : <LoadingState />;
@@ -182,7 +186,9 @@ export default function App(): JSX.Element {
           {content()}
         </main>
       </div>
-      {removing && <ConfirmDialog danger title={`Remove ${removing}?`} confirmLabel="Remove service" onCancel={() => setRemoving(null)} onConfirm={() => void remove(removing)} body={<>The service leaves the catalog and is no longer assessed. Its files are moved to <code className="text-slate-700">.trash/</code> in the environment folder, so they can be restored by hand. Stored assessment history is kept.</>} />}
+      {removing && (restoring
+        ? <ConfirmDialog title={`Restore lab evidence for ${removing}?`} confirmLabel="Restore lab evidence" onCancel={() => setRemoving(null)} onConfirm={() => void remove(removing)} body={<>{removing} goes back to being scored from the lab's own evidence, including its chaos experiment checks. The Prometheus queries and targets set in the form are moved to <code className="text-slate-700">.trash/</code>. The service stays in the catalog.</>} />
+        : <ConfirmDialog danger title={`Remove ${removing}?`} confirmLabel="Remove service" onCancel={() => setRemoving(null)} onConfirm={() => void remove(removing)} body={<>The service leaves the catalog and is no longer assessed. Its files are moved to <code className="text-slate-700">.trash/</code> in the environment folder, so they can be restored by hand. Stored assessment history is kept.</>} />)}
       {toast && <Toast message={toast.message} tone={toast.tone} onClose={() => setToast(null)} />}
     </div>
   );

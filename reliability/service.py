@@ -158,6 +158,10 @@ async def manage_info():
         "prometheus": bool(p.prometheus.url),
         "editable": sorted(n for n in p.services if (manage.folder(p, n) / "reliability.yaml").exists()
                            and p.services[n].adapter != "demo"),
+        # Lab services the form can switch from lab evidence to Prometheus measurement,
+        # and those already switched (removing them restores the lab evidence).
+        "convertible": manage.convertible(p),
+        "converted": manage.converted(p),
     }
 
 
@@ -179,7 +183,16 @@ async def manage_test(draft: manage.Draft, owners: str | None = Query(None, max_
 
 @app.get("/manage/services/{name}")
 async def manage_get(name: str):
-    draft, problem = manage.load_draft(current(), name)
+    p = current()
+    if manage.lab_service(p, name) is not None:
+        try:
+            r = await client.get(f"{p.control_url.rstrip('/')}/evidence/{name}", timeout=12)
+            r.raise_for_status()
+            evidence = r.json()
+        except (httpx.HTTPError, ValueError):
+            evidence = {}  # the form still opens with the bank_* queries filled in
+        return manage.lab_draft(p, name, evidence)
+    draft, problem = manage.load_draft(p, name)
     if draft is None:
         raise HTTPException(409, problem)
     return draft
@@ -194,7 +207,8 @@ async def manage_put(name: str, draft: manage.Draft, create: bool = Query(False)
         raise HTTPException(403, blocked)
     if draft.name != name:
         raise HTTPException(400, "the service name cannot be changed; create a new service instead")
-    if not create and not (manage.folder(p, name) / "reliability.yaml").exists():
+    if (not create and not (manage.folder(p, name) / "reliability.yaml").exists()
+            and manage.lab_service(p, name) is None):
         raise HTTPException(404, "no service form file for this service")
     issues = await manage.save(draft, p, create, _owners(owners))
     if issues:

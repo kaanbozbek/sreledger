@@ -70,6 +70,10 @@ class Draft(BaseModel):
     runbookText: str = Field("", max_length=100_000)
     dashboard: str = Field("", max_length=2000)
     approveHosts: list[str] = Field(default_factory=list, max_length=10)
+    # Set by the server for packaged lab services: their identity (owner, system,
+    # dependencies) stays in the packaged catalog, so only reliability.yaml is
+    # written. The value a client sends is ignored.
+    identityExternal: bool = False
 
 
 def _clean(d):
@@ -163,7 +167,9 @@ def _issues_for(draft: Draft, platform: Platform, known_owners: set[str] | None)
     if not NAME.match(draft.name):
         issues.append(Issue(f"{rel}/catalog-info.yaml", "metadata.name", draft.name,
                             "lowercase letters, digits and dashes, 1-63 characters"))
-    if not TEAM.match(draft.owner):
+    if identity_external(platform, draft.name):
+        pass  # identity lives in the packaged catalog and is not written by the form
+    elif not TEAM.match(draft.owner):
         issues.append(Issue(f"{rel}/catalog-info.yaml", "spec.owner", draft.owner,
                             "choose a team (lowercase letters, digits and dashes)"))
     elif known_owners is not None and not draft.newTeam and draft.owner not in known_owners:
@@ -235,6 +241,120 @@ def folder(platform: Platform, name: str) -> Path:
     return platform.root / "services" / name
 
 
+# A packaged lab service switched to Prometheus measurement in the form keeps its
+# original definition here, so removing it from the form restores the lab evidence.
+LAB_ORIGIN = "lab-origin.yaml"
+
+
+def _parts(text: str) -> list[str]:
+    """Split a multi-document YAML file into the text of each document, comments included."""
+    parts, cur = [], []
+    for line in text.splitlines(keepends=True):
+        if line.rstrip() == "---":
+            parts.append("".join(cur))
+            cur = []
+        else:
+            cur.append(line)
+    parts.append("".join(cur))
+    return parts
+
+
+def _part_name(part: str) -> str | None:
+    try:
+        doc = yaml.safe_load(part)
+    except yaml.YAMLError:
+        return None
+    return ((doc.get("metadata") or {}).get("name")) if isinstance(doc, dict) else None
+
+
+def lab_service(platform: Platform, name: str) -> tuple[Path, str] | None:
+    """A packaged lab service still defined in a shared file: (that file, its document text)."""
+    svc = platform.services.get(name)
+    if svc is None or svc.adapter != "demo" or (folder(platform, name) / "reliability.yaml").exists():
+        return None
+    path = platform.root.parent / svc.file
+    try:
+        parts = _parts(path.read_text(encoding="utf-8"))
+    except OSError:
+        return None
+    match = [p for p in parts if _part_name(p) == name]
+    return (path, match[0]) if len(match) == 1 else None
+
+
+def identity_external(platform: Platform, name: str) -> bool:
+    return lab_service(platform, name) is not None or (folder(platform, name) / LAB_ORIGIN).exists()
+
+
+def convertible(platform: Platform) -> list[str]:
+    """Lab services the form can switch to Prometheus measurement."""
+    return sorted(n for n in platform.services if lab_service(platform, n) is not None)
+
+
+def converted(platform: Platform) -> list[str]:
+    return sorted(n for n in platform.services if (folder(platform, n) / LAB_ORIGIN).exists())
+
+
+_NUMBER = re.compile(r"(\d+(?:\.\d+)?)\s*$")
+
+
+def lab_draft(platform: Platform, name: str, evidence: dict) -> Draft:
+    """Form values for a lab service, taken from its current lab evidence.
+
+    The lab services publish bank_* metrics to the environment's Prometheus, so
+    the queries below work as they are. Experiment checks have no Prometheus
+    equivalent, so the suggested profile is service-basics.
+    """
+    notes = evidence.get("notes") or {}
+
+    def declared(key):
+        match = _NUMBER.search(str((notes.get(key) or {}).get("evidence", "")))
+        return float(match.group(1)) if match else None
+
+    target = evidence.get("target")
+    rpo = str((notes.get("rpo") or {}).get("evidence", ""))
+    base = f"http://{name}:8000"
+    timeout, rto = declared("timeout"), declared("rto")
+    return Draft(
+        name=name,
+        owner=str(evidence.get("operator") or ""),
+        profile="service-basics" if "service-basics" in platform.profiles else platform.services[name].profile,
+        criticality=platform.services[name].criticality or "",
+        endpoints=Endpoints(health=f"{base}/health", ready=f"{base}/ready", metrics=f"{base}/metrics"),
+        prometheus=PromDraft(
+            selector=f'service="{name}"',
+            requests="sum(rate(bank_requests_total{$selector}[$window]))",
+            errors='sum(rate(bank_requests_total{$selector,code=~"5.."}[$window]))',
+            latencyP95="histogram_quantile(0.95, sum by (le) (rate(bank_request_seconds_bucket{$selector}[$window])))",
+        ),
+        sloAvailability=None if not isinstance(target, (int, float)) else round(float(target) * 100, 4),
+        sloWindow="5m",
+        timeoutMs=int(timeout) if timeout else None,
+        rtoSeconds=int(rto) if rto else None,
+        rpo=rpo if rpo.startswith("N/A") else "",
+        identityExternal=True,
+    )
+
+
+def _drop_from_shared(path: Path, name: str) -> None:
+    """Remove one service's document from a shared file, keeping the others and the file header."""
+    parts = _parts(path.read_text(encoding="utf-8"))
+    header = "".join(line for line in parts[0].splitlines(keepends=True) if line.startswith("#")) \
+        if _part_name(parts[0]) == name else ""
+    kept = [p for p in parts if _part_name(p) != name]
+    if header and kept:
+        kept[0] = header + kept[0].lstrip("\n")
+    _write(path, "---\n".join(p if p.endswith("\n") else p + "\n" for p in kept) if kept else header)
+
+
+def _restore_to_shared(platform: Platform, origin: str) -> None:
+    """Append a lab service's original document back to the shared services file."""
+    path = platform.root / "services.yaml"
+    text = path.read_text(encoding="utf-8") if path.exists() else ""
+    has_doc = any(_part_name(p) for p in _parts(text))
+    sep = ("" if text.endswith("\n") or not text else "\n") + ("---\n" if has_doc else "")
+    _write(path, text + sep + origin.lstrip("\n"))
+
+
 async def save(draft: Draft, platform: Platform, create: bool, known_owners: set[str] | None):
     if create and folder(platform, draft.name).exists():
         return [Issue(f"services/{draft.name}", "metadata.name", draft.name, "a service with this name already exists")]
@@ -245,7 +365,9 @@ async def save(draft: Draft, platform: Platform, create: bool, known_owners: set
         return issues
     catalog, reliability = documents(draft)
     target = folder(platform, draft.name)
-    if draft.newTeam:
+    lab = lab_service(platform, draft.name)
+    external = lab is not None or (target / LAB_ORIGIN).exists()
+    if draft.newTeam and not external:
         team_file = platform.root / "catalog" / f"team-{draft.owner}.yaml"
         if not team_file.exists():
             _write(team_file, _dump({
@@ -267,7 +389,14 @@ async def save(draft: Draft, platform: Platform, create: bool, known_owners: set
     elif (target / "RUNBOOK.md").exists() and not draft.runbookUrl:
         (target / "RUNBOOK.md").unlink()
     _write(target / "reliability.yaml", _dump(reliability))
-    _write(target / "catalog-info.yaml", _dump(catalog))
+    if external:
+        # Identity stays in the packaged catalog; a second Component would conflict.
+        if lab is not None:
+            _write(target / LAB_ORIGIN, "# Original lab definition. Removing this service in the form restores it.\n"
+                   + f"# owner: {draft.owner}\n" + lab[1].lstrip("\n"))
+            _drop_from_shared(lab[0], draft.name)
+    else:
+        _write(target / "catalog-info.yaml", _dump(catalog))
     return []
 
 
@@ -297,10 +426,16 @@ def load_draft(platform: Platform, name: str) -> tuple[Draft | None, str | None]
         text = (target / runbook).read_text(encoding="utf-8")
         runbook = ""
     avail = slo.get("availability")
+    external = (target / LAB_ORIGIN).exists()
+    owner = str(cspec.get("owner", "")).split("/")[-1].removeprefix("group:")
+    if external:
+        found = re.search(r"^# owner: (\S+)$", (target / LAB_ORIGIN).read_text(encoding="utf-8"), re.M)
+        owner = found.group(1) if found else ""
     return Draft(
         name=name,
+        identityExternal=external,
         description=(cdoc.get("metadata", {}) or {}).get("description", ""),
-        owner=str(cspec.get("owner", "")).split("/")[-1].removeprefix("group:"),
+        owner=owner,
         system=str(cspec.get("system", "") or ""),
         lifecycle=cspec.get("lifecycle", "production") if cspec.get("lifecycle") in ("production", "experimental", "deprecated") else "production",
         dependsOn=list(cspec.get("dependsOn", []) or []),
@@ -324,7 +459,14 @@ def remove(platform: Platform, name: str) -> str | None:
     target = folder(platform, name)
     if not (target / "reliability.yaml").exists():
         return "only services stored in services/<name>/ can be removed here"
+    origin = target / LAB_ORIGIN
+    origin_text = origin.read_text(encoding="utf-8") if origin.exists() else None
     trash = platform.root / ".trash" / f"{name}-{time.strftime('%Y%m%d-%H%M%S')}"
     trash.parent.mkdir(exist_ok=True)
     os.replace(target, trash)
+    if origin_text is not None:
+        # A switched lab service goes back to its lab evidence instead of leaving.
+        _restore_to_shared(platform, "".join(
+            line for line in origin_text.splitlines(keepends=True)
+            if not line.startswith(("# Original lab definition", "# owner: "))))
     return None

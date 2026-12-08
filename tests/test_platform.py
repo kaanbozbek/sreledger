@@ -426,5 +426,105 @@ class ServiceForm(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(list((self.root / ".trash").iterdir())), 1)
 
 
+LAB_PLATFORM = """
+apiVersion: sreledger.dev/v1alpha1
+kind: Platform
+metadata: { name: lab }
+spec:
+  mode: demo
+  services: [services.yaml, services/*/reliability.yaml]
+  network:
+    allow: ["control:8000"]
+  integrations:
+    prometheus: { url: "http://prometheus:9090" }
+    chaos: { controlUrl: "http://control:8000" }
+"""
+
+LAB_SERVICES = """# The packaged services.
+apiVersion: sreledger.dev/v1alpha1
+kind: ServiceReliability
+metadata:
+  name: payment-service
+spec:
+  profile: banking-demo
+  # read from the lab
+  adapter: demo
+---
+apiVersion: sreledger.dev/v1alpha1
+kind: ServiceReliability
+metadata:
+  name: order-service
+spec:
+  profile: banking-demo
+  adapter: demo
+"""
+
+LAB_EVIDENCE = {
+    "operator": "payment-platform", "target": 0.99,
+    "notes": {"timeout": {"evidence": "outbound deadline ms=160"}, "rto": {"evidence": "RTO seconds=30"},
+              "rpo": {"evidence": "N/A: stateless synthetic responses"}},
+}
+
+
+class LabServiceSwitch(unittest.IsolatedAsyncioTestCase):
+    """A packaged lab service can be switched to Prometheus measurement in the form and back."""
+
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.root = Path(self.dir.name)
+        (self.root / "platform.yaml").write_text(LAB_PLATFORM)
+        (self.root / "services.yaml").write_text(LAB_SERVICES)
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def load(self):
+        return load_platform(self.root / "platform.yaml", PROFILES, CHECKS)
+
+    async def test_switch_edit_and_restore(self):
+        from reliability import manage
+
+        p = self.load()
+        self.assertEqual([str(i) for i in p.issues], [])
+        self.assertEqual(manage.convertible(p), ["order-service", "payment-service"])
+        draft = manage.lab_draft(p, "payment-service", LAB_EVIDENCE)
+        self.assertEqual((draft.owner, draft.sloAvailability, draft.timeoutMs, draft.rtoSeconds, draft.profile),
+                         ("payment-platform", 99.0, 160, 30, "service-basics"))
+        self.assertTrue(draft.identityExternal)
+        self.assertIn("bank_requests_total", draft.prometheus.requests)
+        draft.approveHosts = ["payment-service:8000"]
+        self.assertEqual(await manage.save(draft, p, False, {"payment-platform"}), [])
+
+        folder = self.root / "services" / "payment-service"
+        self.assertTrue((folder / "reliability.yaml").exists())
+        self.assertTrue((folder / manage.LAB_ORIGIN).exists())
+        self.assertFalse((folder / "catalog-info.yaml").exists())  # identity stays in the packaged catalog
+        shared = (self.root / "services.yaml").read_text()
+        self.assertTrue(shared.startswith("# The packaged services."))
+        self.assertNotIn("payment-service", shared)
+        self.assertIn("order-service", shared)
+
+        p = self.load()
+        self.assertEqual([str(i) for i in p.issues], [])
+        svc = p.services["payment-service"]
+        self.assertEqual((svc.adapter, svc.slo_target), ("generic", 0.99))
+        self.assertEqual((manage.convertible(p), manage.converted(p)), (["order-service"], ["payment-service"]))
+        again, problem = manage.load_draft(p, "payment-service")
+        self.assertIsNone(problem)
+        self.assertEqual((again.identityExternal, again.owner), (True, "payment-platform"))
+        again.sloAvailability = 99.9
+        again.approveHosts = ["payment-service:8000"]  # the name does not resolve outside Docker
+        self.assertEqual(await manage.save(again, p, False, {"payment-platform"}), [])
+        self.assertFalse((folder / "catalog-info.yaml").exists())
+        self.assertEqual(self.load().services["payment-service"].slo_target, 0.999)
+
+        self.assertIsNone(manage.remove(self.load(), "payment-service"))
+        p = self.load()
+        self.assertEqual([str(i) for i in p.issues], [])
+        self.assertEqual(p.services["payment-service"].adapter, "demo")
+        self.assertEqual(manage.converted(p), [])
+        self.assertIn("# read from the lab", (self.root / "services.yaml").read_text())
+
+
 if __name__ == "__main__":
     unittest.main()

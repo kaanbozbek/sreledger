@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { ChangeEvent } from 'react';
-import { AlertTriangle, Database, ExternalLink, FilePlus2, Pencil, Plus, ShieldCheck, SlidersHorizontal, Trash2 } from 'lucide-react';
+import { AlertTriangle, Database, ExternalLink, FilePlus2, Pencil, Plus, RotateCcw, ShieldCheck, SlidersHorizontal, Trash2 } from 'lucide-react';
 import type { ServiceAssessment } from '@/types';
 import { entityName, percent } from '@/format';
 import { EmptyState, MaturityPill, PageHeader, SearchField, StatCard, initials } from '@/components';
@@ -60,6 +60,8 @@ export function CatalogView({ data, onDelete }: { data: Workspace; onDelete: (na
   const notAssessed = rows.filter((r) => !r.assessment).length;
   const manage = data.manage;
   const editable = new Set(manage?.editable ?? []);
+  const convertible = new Set(manage?.convertible ?? []);
+  const converted = new Set(manage?.converted ?? []);
   const canAdd = !!manage?.enabled;
 
   return <div className="animate-fade-up">
@@ -104,9 +106,12 @@ export function CatalogView({ data, onDelete }: { data: Workspace; onDelete: (na
             <td className="px-5 py-4">{met === null ? <span className="text-sm text-slate-400">{a ? (a.target === null ? 'No SLO declared' : 'Not measured') : '—'}</span> : <div className="flex items-center gap-2"><span className={`h-2 w-2 rounded-full ${met ? 'bg-emerald-500' : 'bg-rose-500'}`} /><span className="text-sm text-slate-700">{met ? 'SLO met' : 'Action needed'}</span></div>}</td>
             <td className="px-5 py-4"><div className="flex items-center gap-1">
               {a && <a aria-label={`Open ${r.name} assessment`} title="Open assessment" className="rounded-md p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700" href={serviceHref(r.name)}><ExternalLink size={16} /></a>}
+              {convertible.has(r.name) && canAdd && <a aria-label={`Edit ${r.name} metrics`} title="Edit metrics and SLO (switches from lab evidence to Prometheus)" className="rounded-md p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700" href={`#/catalog/edit/${encodeURIComponent(r.name)}`}><Pencil size={16} /></a>}
               {editable.has(r.name) && canAdd && <>
                 <a aria-label={`Edit ${r.name}`} title="Edit service" className="rounded-md p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700" href={`#/catalog/edit/${encodeURIComponent(r.name)}`}><Pencil size={16} /></a>
-                <button aria-label={`Remove ${r.name}`} title="Remove service" className="rounded-md p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-700" onClick={() => onDelete(r.name)}><Trash2 size={16} /></button>
+                {converted.has(r.name)
+                  ? <button aria-label={`Restore lab evidence for ${r.name}`} title="Restore lab evidence" className="rounded-md p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700" onClick={() => onDelete(r.name)}><RotateCcw size={16} /></button>
+                  : <button aria-label={`Remove ${r.name}`} title="Remove service" className="rounded-md p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-700" onClick={() => onDelete(r.name)}><Trash2 size={16} /></button>}
               </>}
             </div></td>
           </tr>;
